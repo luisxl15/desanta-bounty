@@ -26,35 +26,51 @@
   $("#cards").innerHTML = D.projetos.map((p) => cardHTML(p, D)).join("");
   document.querySelectorAll("#cards .card").forEach((c, i) => c.style.setProperty("--i", i));
 
-  // ---------- celular do topo: alterna as telas dos jogos ----------
+  // ---------- galeria de destaques (desliza para o lado) ----------
   const telas = D.projetos.filter((p) => p.imagem);
+  const trilho = $("#trilho"), pontos = $("#pontos"), play = $("#play");
   if (telas.length) {
-    const tela = $("#tela"), pontos = $("#pontos"), palco = $(".palco");
-    tela.innerHTML = telas.map((p, i) => `<img src="${esc(p.imagem)}" alt="${esc(p.titulo)}"${i ? ' loading="lazy"' : ""}>`).join("");
-    pontos.innerHTML = telas.map((p, i) => `<button type="button" data-tela="${i}" aria-label="${esc(p.titulo)}"></button>`).join("");
-    if (telas.length < 2) pontos.remove();
-    let atual = -1, timer = 0;
-    const mostrar = (i) => {
-      atual = (i + telas.length) % telas.length;
-      const p = telas[atual];
-      tela.querySelectorAll("img").forEach((im, k) => im.classList.toggle("on", k === atual));
-      pontos.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === atual));
-      $("#legenda").innerHTML = `<b>${esc(p.titulo)}</b> · ${esc(p.plataforma || "")}${p.plataforma ? " → " : ""}Android`;
-      palco.style.setProperty("--c", p.cor || "#2997ff");
-      clearTimeout(timer);
-      timer = setTimeout(() => mostrar(atual + 1), 4200);
+    const frase = (p) => t(p.status === "completo" ? "galC" : p.status === "jogavel" ? "galJ" : "galA");
+    trilho.innerHTML = telas.map((p, i) => `<figure class="gtile" style="--c:${esc(p.cor || "#2997ff")}">
+        <img src="${esc(p.imagem)}" alt="${esc(p.titulo)}"${i ? ' loading="lazy"' : ""}>
+        <figcaption><b>${esc(p.titulo)}.</b> ${esc(frase(p))}</figcaption></figure>`).join("");
+    pontos.innerHTML = telas.map((p, i) => `<button type="button" data-tela="${i}" aria-label="${esc(p.titulo)}"><i></i></button>`).join("");
+    const tiles = [...trilho.children];
+    let atual = 0, tocando = !matchMedia("(prefers-reduced-motion: reduce)").matches, timer = 0;
+    const marcar = (i) => {
+      atual = i;
+      pontos.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === i));
+      tiles.forEach((tl, k) => tl.classList.toggle("on", k === i));
     };
-    pontos.addEventListener("click", (e) => { const b = e.target.closest("[data-tela]"); if (b) mostrar(+b.dataset.tela); });
-    mostrar(0);
-  }
+    const ir = (i) => {
+      const tl = tiles[(i + tiles.length) % tiles.length];
+      trilho.scrollTo({ left: tl.offsetLeft - (trilho.clientWidth - tl.clientWidth) / 2, behavior: "smooth" });
+    };
+    const agendar = () => { clearTimeout(timer); if (tocando) timer = setTimeout(() => ir(atual + 1), 5000); };
+    // qual tela está no centro
+    trilho.addEventListener("scroll", () => {
+      const meio = trilho.scrollLeft + trilho.clientWidth / 2;
+      let melhor = 0, dist = Infinity;
+      tiles.forEach((tl, k) => { const d = Math.abs(tl.offsetLeft + tl.clientWidth / 2 - meio); if (d < dist) { dist = d; melhor = k; } });
+      if (melhor !== atual) marcar(melhor);
+      agendar();
+    }, { passive: true });
+    pontos.addEventListener("click", (e) => { const b = e.target.closest("[data-tela]"); if (b) ir(+b.dataset.tela); });
+    tiles.forEach((tl, k) => tl.addEventListener("click", () => k !== atual && ir(k)));
+    const rotulo = () => { play.classList.toggle("parado", !tocando); play.setAttribute("aria-label", t(tocando ? "pausar" : "continuar")); };
+    play.addEventListener("click", () => { tocando = !tocando; rotulo(); agendar(); });
+    // só anda sozinha enquanto está na tela
+    new IntersectionObserver(([en]) => { if (en.isIntersecting) agendar(); else clearTimeout(timer); }, { threshold: 0.4 }).observe(trilho);
+    marcar(0); rotulo();
+  } else $("#destaques").remove();
 
   // ---------- seções surgem ao rolar ----------
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const alvos = document.querySelectorAll(".palco, .stats, .sec-h, .card, .feat, .aviso, .box, .faq");
+    const alvos = document.querySelectorAll(".gal-h, .gal-trilho, .sec-h, .intro, .stats, .card, .feat, .aviso, .box, .faq");
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
       if (!en.isIntersecting) return;
-      const el = en.target; el.classList.add("in"); io.unobserve(el);
-      setTimeout(() => { el.classList.remove("rv", "in"); el.style.transitionDelay = ""; }, 1600);
+      const el = en.target; el.classList.add("vis"); io.unobserve(el);
+      setTimeout(() => { el.classList.remove("rv", "vis"); el.style.transitionDelay = ""; }, 1600);
     }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     alvos.forEach((el) => {
       const r = el.getBoundingClientRect();
