@@ -70,20 +70,31 @@ por isso existe o Worker da Cloudflare (plano gratuito).
    ```powershell
    npx wrangler secret put KOFI_TOKEN
    npx wrangler secret put GITHUB_TOKEN
-   npx wrangler secret put SYNC_SECRET
-   npx wrangler secret put LIVEPIX_CLIENT_ID
    npx wrangler deploy
+   .\configurar-sync-secret.ps1   # cria o SYNC_SECRET no Worker e no GitHub
    ```
    - `KOFI_TOKEN`: em ko-fi.com → **Settings → API → Webhooks → Advanced → Verification Token**.
    - `GITHUB_TOKEN`: token *fine-grained* só para o repositório `desanta-bounty`, com permissão **Contents: Read and write**.
-   - `SYNC_SECRET`: uma senha longa qualquer, inventada por você.
 3. No Ko-fi (**Settings → API → Webhooks**), coloque a URL `https://desanta-bounty-webhook.SEU-SUBDOMINIO.workers.dev/kofi`.
 4. No GitHub, crie o secret `SYNC_SECRET` (o mesmo valor) e, em **Variables**, a variável `WORKER_URL` com
    `https://desanta-bounty-webhook.SEU-SUBDOMINIO.workers.dev`.
 
 O e-mail do apoiador que o Ko-fi envia nunca é guardado.
 
-## Editar projetos
+## Painel (adicionar e editar jogos)
+
+Abra **https://luisxl15.github.io/desanta-bounty/admin/** e entre com um token do GitHub
+(o próprio painel ensina a criar: *Contents: Read and write* só no repositório `desanta-bounty`).
+
+No painel você:
+- adiciona, edita, reordena e remove jogos;
+- troca a imagem do cartão (arraste uma captura; dá para ajustar zoom e posição);
+- muda status, tag, descrição, meta, marcos, cor da barra e link do repositório;
+- ajusta usuários do LivePix/Ko-fi, data de início da contagem e câmbio.
+
+Tudo aparece numa prévia idêntica ao site; **Publicar no site** grava num commit e o site atualiza em ~1 minuto.
+
+## Editar projetos à mão
 
 Cada projeto em `data.js` tem:
 
