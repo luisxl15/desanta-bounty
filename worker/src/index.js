@@ -52,6 +52,13 @@ export default {
         amount: String(d.amount || "0"),
         currency: String(d.currency || "USD").toUpperCase()
       };
+      // o botão de teste do Ko-fi manda "Jo Example" com e-mail @example.com: guarda à parte, fora do site
+      const teste = /@example\.com$/i.test(String(d.email || "")) || String(d.url || "").includes("00000000-1111-2222-3333-444444444444");
+      if (teste) {
+        await env.APOIOS.put("teste:kofi", new Date().toISOString(), { metadata: ev, expirationTtl: 86400 });
+        console.log("teste do Ko-fi recebido");
+        return ok();
+      }
       await env.APOIOS.put("kofi:" + ev.message_id, "1", { metadata: ev });
       ctx.waitUntil(dispararSite(env));
       return ok();

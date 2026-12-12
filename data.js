@@ -1,7 +1,7 @@
 // Configuração do DeSanta Bounty. Editada pelo painel (/admin). Se editar à mão, mantenha o formato JSON.
 window.DESANTA = {
   "livepix": "luisxl15",
-  "kofi": "SEU_USUARIO_KOFI",
+  "kofi": "luisxl15",
   "github": "https://github.com/luisxl15",
   "botaoKofi": false,
   "projetosAtivos": null,
