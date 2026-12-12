@@ -3,19 +3,7 @@
   const D = DSB.normalizar(window.DESANTA);
   const A = window.DESANTA_APOIOS || { atualizado: null, apoios: [] };
   const $ = (s) => document.querySelector(s);
-  const { t, esc, brl, pctTxt, anon, contar, cardHTML, soma, animarBarras, T } = DSB;
-
-  // ?demo mostra os números da arte de referência (só para conferir o visual).
-  const DEMO = new URLSearchParams(location.search).has("demo") ? {
-    projetos: 5, total: 870, apoiadores: 48,
-    feed: [
-      { nome: "Pedro", valor: 20, tag: "#GOLDENABYSS", mensagem: "Tomara que rode liso!" },
-      { nome: "Lucas M.", valor: 30, tag: "#GOW12", mensagem: "Zerei de novo graças ao port!" },
-      { nome: "Anônimo", valor: 15, tag: "#HOMECOURT" },
-      { nome: "Guilherme", valor: 25, tag: "#GOLDENABYSS" },
-      { nome: "Felipe S.", valor: 10, tag: "#HOMECOURT" }
-    ]
-  } : null;
+  const { t, tr, esc, num, brl, pctTxt, anon, contar, cardHTML, ghRepo, soma, animarBarras, T } = DSB;
 
   // ---------- textos no idioma do sistema ----------
   document.documentElement.lang = t("htmlLang");
@@ -29,38 +17,73 @@
   document.querySelectorAll(".lnk-repo").forEach((a) => (a.href = D.github));
   document.querySelectorAll(".lnk-yt").forEach((a) => (D.youtube ? (a.href = D.youtube) : a.remove()));
 
-  // ---------- números ----------
-  const apoios = DSB.apoiosValidos(D, A);
-  const total = DEMO ? DEMO.total : soma(apoios);
-  const pessoas = DEMO ? DEMO.apoiadores : contar(apoios);
-  $("#sProj").textContent = DEMO ? DEMO.projetos : (D.projetosAtivos ?? D.projetos.length);
-  $("#sTotal").textContent = brl(total);
-  $("#sApo").textContent = pessoas;
+  // ---------- topo ----------
+  const lancados = D.projetos.filter((p) => p.status === "completo").length;
+  $("#sLanc").textContent = lancados;
+  $("#sDev").textContent = D.projetos.length - lancados;
 
-  // meta única do bounty
+  // ---------- cartões ----------
+  $("#cards").innerHTML = D.projetos.map((p) => cardHTML(p, D)).join("");
+  document.querySelectorAll("#cards .card").forEach((c, i) => c.style.setProperty("--i", i));
+
+  // versão e downloads direto das releases do GitHub (guardados por 30 min)
+  async function releases(repo) {
+    const chave = "dsb_rel2_" + repo;
+    try {
+      const c = JSON.parse(sessionStorage.getItem(chave) || "null");
+      if (c && Date.now() - c.em < 30 * 60e3) return c;
+    } catch {}
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, { headers: { Accept: "application/vnd.github+json" } });
+    if (!r.ok) throw new Error(r.status);
+    const lista = (await r.json()).filter((x) => !x.draft);
+    const ultima = lista.find((x) => !x.prerelease) || lista[0];
+    const info = {
+      em: Date.now(),
+      versao: ultima ? ultima.tag_name : "",
+      // só os APKs: os pacotes de dados baixados pelo instalador não contam
+      downloads: lista.reduce((s, x) => s + x.assets.filter((b) => /\.apk$/i.test(b.name)).reduce((a, b) => a + (b.download_count || 0), 0), 0)
+    };
+    try { sessionStorage.setItem(chave, JSON.stringify(info)); } catch {}
+    return info;
+  }
+  const repos = [...new Set(D.projetos.map((p) => ghRepo(p.repo)).filter(Boolean))];
+  Promise.allSettled(repos.map(releases)).then((res) => {
+    let total = 0, algum = false;
+    res.forEach((r, i) => {
+      if (r.status !== "fulfilled") return;
+      algum = true; total += r.value.downloads;
+      document.querySelectorAll(`[data-ver="${repos[i]}"]`).forEach((el) => { el.textContent = r.value.versao; el.classList.add("on"); });
+      document.querySelectorAll(`[data-dl="${repos[i]}"]`).forEach((el) => {
+        if (r.value.downloads) { el.innerHTML = DSB.ICO.down + esc(t("downloads", num(r.value.downloads))); el.classList.add("on"); }
+      });
+    });
+    const compacto = new Intl.NumberFormat(DSB.locale(), { notation: "compact", maximumFractionDigits: 0 });
+    $("#sDown").textContent = algum ? compacto.format(total) + (total >= 1000 ? "+" : "") : "—";
+  });
+
+  // ---------- apoio (opcional) ----------
+  const apoios = DSB.apoiosValidos(D, A);
+  const total = soma(apoios);
+  const pessoas = contar(apoios);
   const meta = +D.meta || 0;
   const pct = meta > 0 ? Math.min(100, (total / meta) * 100) : 0;
   $("#mTotal").textContent = brl(total);
   $("#mDe").textContent = meta > 0 ? t("metaDe", brl(meta)) : "";
   $("#mBar").dataset.w = pct > 0 ? Math.max(pct, 2) : 0;
   $("#mProg").textContent = meta > 0 && total >= meta ? t("metaOk") : t(pessoas === 1 ? "metaProg1" : "metaProg", pctTxt(pct), pessoas);
-
-  // tags no passo 3 (ordem alfabética, como na referência)
-  const tags = D.projetos.map((p) => p.tag).sort();
-  $("#howTags").textContent = t("como3", tags.join(", "));
-
-  // ---------- cartões ----------
-  $("#cards").innerHTML = D.projetos.map((p) => cardHTML(p)).join("");
-  document.querySelectorAll("#cards .card").forEach((c, i) => c.style.setProperty("--i", i));
+  const tags = D.projetos.filter((p) => p.tag).map((p) => `<button class="tg" type="button" data-tag="${esc(p.tag)}" title="${esc(p.titulo)}">${esc(p.tag)}</button>`);
+  $("#dicaTag").innerHTML = esc(t("dicaTag", "{0}")).replace("{0}", tags.join(" "));
   animarBarras();
 
-  // ---------- últimos apoios ----------
   const nome = (a) => (anon(a.nome) ? t("anon") : a.nome);
   const recentes = [...apoios].sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
   const inicial = (a) => esc((nome(a).trim()[0] || "?").toUpperCase());
   const linha = (a) => `<div><i class="av">${inicial(a)}</i><span><b>${esc(nome(a))}</b> — ${brl(+a.valor || 0)} → ${esc(a.tag || t("geral"))}${a.mensagem ? ` • "${esc(a.mensagem)}"` : ""}</span></div>`;
-  const feed = DEMO ? DEMO.feed : recentes.slice(0, 5);
-  $("#feed").innerHTML = feed.length ? feed.map(linha).join("") : `<div class="empty">${esc(t("feedVazio"))}</div>`;
+  $("#feed").innerHTML = recentes.length ? recentes.slice(0, 6).map(linha).join("") : `<div class="empty">${esc(t("feedVazio"))}</div>`;
+
+  // ---------- perguntas ----------
+  $("#faqLista").innerHTML = t("faq").map(([q, r], i) =>
+    `<details class="glass"${i === 0 ? " open" : ""}><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join("");
 
   // ---------- transparência ----------
   const data = (s) => { const d = new Date(s); return isNaN(d) ? esc(s || "") : d.toLocaleDateString(DSB.locale()); };
@@ -68,7 +91,7 @@
   function abrirTodos() {
     $("#mSync").textContent = A.atualizado ? t("mSync", new Date(A.atualizado).toLocaleString(DSB.locale())) : t("mNada");
     $("#mSum").innerHTML =
-      `<div><b>${brl(soma(apoios))} / ${brl(meta)}</b><span>${esc(t("metaTit"))}</span></div>` +
+      `<div><b>${brl(total)} / ${brl(meta)}</b><span>${esc(t("metaTit"))}</span></div>` +
       D.projetos.map((p) => `<div><b>${brl(soma(apoios.filter((a) => T(a.tag) === T(p.tag))))}</b><span>${esc(p.titulo)} (${esc(p.tag)})</span></div>`).join("") +
       `<div><b>${brl(origem("livepix"))}</b><span>${esc(t("via", "LivePix"))}</span></div>` +
       `<div><b>${brl(origem("kofi"))}</b><span>${esc(t("via", "Ko-fi"))}</span></div>`;
@@ -97,10 +120,8 @@
   document.addEventListener("click", async (e) => {
     const acao = e.target.closest("[data-acao]");
     if (acao) {
-      const a = acao.dataset.acao;
-      if (a === "todos") { e.preventDefault(); abrirTodos(); }
-      if (a === "fechar") fechar();
-      if (a === "como") { e.preventDefault(); const b = $("#como"); b.scrollIntoView({ behavior: "smooth", block: "center" }); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 1400); }
+      if (acao.dataset.acao === "todos") { e.preventDefault(); abrirTodos(); }
+      if (acao.dataset.acao === "fechar") fechar();
       return;
     }
     if (e.target === $("#modal")) return fechar();
@@ -108,9 +129,7 @@
     if (!b) return;
     const tag = b.dataset.tag;
     if (!b.dataset.go) { await copiar(tag); return toast(t("copiada", tag)); }
-    // abre já no clique (evita bloqueio de pop-up); com tag, copia p/ colar na mensagem
     window.open(b.dataset.go === "kf" ? linkKF : linkLP, "_blank", "noopener");
-    if (tag) { await copiar(tag); toast(t("copiadaCole", tag)); }
   });
   document.addEventListener("keydown", (e) => e.key === "Escape" && fechar());
 })();

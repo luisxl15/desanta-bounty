@@ -102,6 +102,8 @@ Cada projeto em `data.js` tem:
 - `tag`: a tag que a pessoa põe na mensagem (ex.: `#SFXT`)
 - `status`: `completo`, `jogavel` ou `andamento`
 - `meta` (na raiz): a meta única do bounty, que soma todos os apoios
+- `plataforma` ("PS Vita", "Xbox 360"…), `specs` (etiquetas como "Android 9+"), `requisitos` (o que a pessoa precisa ter) e `video` (vídeo do progresso; vazio = canal do YouTube)
+- jogo lançado com `repo` do GitHub: o site mostra "Baixar APK", a versão e os downloads de APK direto das releases
 - `marcos`: etapas do port, `{ "texto": …, "feito": true/false }`; jogo `completo` mostra a barra COMPLETO e todas com ✓
 - `tipo`, `descricao` e o `texto` das etapas aceitam `{ "pt": …, "en": …, "es": … }`
 - `repo` (opcional): o título e a imagem do cartão abrem esse link

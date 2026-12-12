@@ -16,6 +16,7 @@ window.DESANTA = {
     {
       "id": "gow",
       "titulo": "God of War I & II",
+      "plataforma": "PS Vita",
       "tag": "#GOW12",
       "status": "completo",
       "tipo": {
@@ -24,9 +25,9 @@ window.DESANTA = {
         "es": "Port Nativo • Código C++ Recompilado / Android ARM64"
       },
       "descricao": {
-        "pt": "Reconstruído nativamente para Android ARM64. Controles táteis otimizados e 60 FPS cravados em qualquer dispositivo.",
-        "en": "Natively rebuilt for Android ARM64. Optimized touch controls and a locked 60 FPS on any device.",
-        "es": "Reconstruido de forma nativa para Android ARM64. Controles táctiles optimizados y 60 FPS estables en cualquier dispositivo."
+        "pt": "God of War e God of War II do PS Vita, nativos no Android. Controles na tela com três visuais, troféus, texturas HD e 6 idiomas.",
+        "en": "God of War and God of War II from the PS Vita, native on Android. On-screen controls in three styles, trophies, HD textures and 6 languages.",
+        "es": "God of War y God of War II de PS Vita, nativos en Android. Controles en pantalla con tres estilos, trofeos, texturas HD y 6 idiomas."
       },
       "imagem": "assets/img/gow.jpg?v=mxkhn6er",
       "cor": "#2fcf73",
@@ -56,11 +57,80 @@ window.DESANTA = {
           },
           "feito": true
         }
-      ]
+      ],
+      "specs": [
+        "Android 9+",
+        "arm64",
+        "Vulkan 1.1"
+      ],
+      "requisitos": {
+        "pt": "o seu jogo (PKG americano PCSA00126) e o work.bin da sua licença",
+        "en": "your own game (US PKG PCSA00126) and your license's work.bin",
+        "es": "tu propio juego (PKG estadounidense PCSA00126) y el work.bin de tu licencia"
+      },
+      "video": ""
+    },
+    {
+      "id": "sfxt",
+      "titulo": "Street Fighter X Tekken",
+      "plataforma": "PS Vita",
+      "tag": "#SFXT",
+      "status": "completo",
+      "tipo": {
+        "pt": "Port Nativo • Recompilação do PS Vita / Android ARM64",
+        "en": "Native Port • PS Vita Recompilation / Android ARM64",
+        "es": "Port Nativo • Recompilación de PS Vita / Android ARM64"
+      },
+      "descricao": {
+        "pt": "Nativo no Android com Vulkan: controles na tela ajustáveis, troféus, mods de roupa do PC, texturas HD e atualização automática.",
+        "en": "Native on Android with Vulkan: adjustable on-screen controls, trophies, PC costume mods, HD textures and automatic updates.",
+        "es": "Nativo en Android con Vulkan: controles en pantalla ajustables, trofeos, mods de trajes de PC, texturas HD y actualización automática."
+      },
+      "imagem": "assets/img/sfxt.jpg?v=mxkhn6er",
+      "cor": "#f07a3a",
+      "repo": "https://github.com/luisxl15/STREET-FIGHTER-X-TEKKEN-ANDROID-PORT",
+      "marcos": [
+        {
+          "texto": {
+            "pt": "Recompilação e jogo rodando no Android",
+            "en": "Recompilation and game running on Android",
+            "es": "Recompilación y juego funcionando en Android"
+          },
+          "feito": true
+        },
+        {
+          "texto": {
+            "pt": "Vulkan, controles na tela e drivers por GPU",
+            "en": "Vulkan, on-screen controls and per-GPU drivers",
+            "es": "Vulkan, controles en pantalla y drivers por GPU"
+          },
+          "feito": true
+        },
+        {
+          "texto": {
+            "pt": "Lançamento público + pack HD e modo online",
+            "en": "Public release + HD pack and online mode",
+            "es": "Lanzamiento público + pack HD y modo online"
+          },
+          "feito": true
+        }
+      ],
+      "specs": [
+        "Android 9+",
+        "arm64",
+        "Vulkan 1.1"
+      ],
+      "requisitos": {
+        "pt": "o seu jogo (PKG americano PCSE00005) e o work.bin da sua licença",
+        "en": "your own game (US PKG PCSE00005) and your license's work.bin",
+        "es": "tu propio juego (PKG estadounidense PCSE00005) y el work.bin de tu licencia"
+      },
+      "video": ""
     },
     {
       "id": "uncharted",
       "titulo": "Uncharted: Golden Abyss",
+      "plataforma": "PS Vita",
       "tag": "#GOLDENABYSS",
       "status": "jogavel",
       "tipo": {
@@ -101,11 +171,14 @@ window.DESANTA = {
           },
           "feito": false
         }
-      ]
+      ],
+      "specs": [],
+      "video": ""
     },
     {
       "id": "nba",
       "titulo": "NBA Street Homecourt",
+      "plataforma": "Xbox 360",
       "tag": "#HOMECOURT",
       "status": "andamento",
       "tipo": {
@@ -146,52 +219,9 @@ window.DESANTA = {
           },
           "feito": false
         }
-      ]
-    },
-    {
-      "id": "sfxt",
-      "titulo": "Street Fighter X Tekken",
-      "tag": "#SFXT",
-      "status": "completo",
-      "tipo": {
-        "pt": "Port Nativo • Recompilação do PS Vita / Android ARM64",
-        "en": "Native Port • PS Vita Recompilation / Android ARM64",
-        "es": "Port Nativo • Recompilación de PS Vita / Android ARM64"
-      },
-      "descricao": {
-        "pt": "Recompilado nativamente para Android ARM64. Vulkan, controles táteis, drivers por GPU e pack de texturas HD.",
-        "en": "Natively recompiled for Android ARM64. Vulkan, touch controls, per-GPU drivers and an HD texture pack.",
-        "es": "Recompilado de forma nativa para Android ARM64. Vulkan, controles táctiles, drivers por GPU y pack de texturas HD."
-      },
-      "imagem": "assets/img/sfxt.jpg?v=mxkhn6er",
-      "cor": "#f07a3a",
-      "repo": "https://github.com/luisxl15/STREET-FIGHTER-X-TEKKEN-ANDROID-PORT",
-      "marcos": [
-        {
-          "texto": {
-            "pt": "Recompilação e jogo rodando no Android",
-            "en": "Recompilation and game running on Android",
-            "es": "Recompilación y juego funcionando en Android"
-          },
-          "feito": true
-        },
-        {
-          "texto": {
-            "pt": "Vulkan, controles na tela e drivers por GPU",
-            "en": "Vulkan, on-screen controls and per-GPU drivers",
-            "es": "Vulkan, controles en pantalla y drivers por GPU"
-          },
-          "feito": true
-        },
-        {
-          "texto": {
-            "pt": "Lançamento público + pack HD e modo online",
-            "en": "Public release + HD pack and online mode",
-            "es": "Lanzamiento público + pack HD y modo online"
-          },
-          "feito": true
-        }
-      ]
+      ],
+      "specs": [],
+      "video": ""
     }
   ]
 };

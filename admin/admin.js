@@ -148,10 +148,10 @@
     const usadas = new Set(D.projetos.map((p) => p.cor));
     D.projetos.push({
       id: "novo-" + Date.now().toString(36), _novo: true,
-      titulo: "Novo jogo", tag: "#NOVO", status: "andamento",
+      titulo: "Novo jogo", plataforma: "PS Vita", tag: "#NOVO", status: "andamento",
       tipo: "Port Nativo • Recompilação de Código / Android ARM64",
       descricao: "", imagem: "", cor: PALETA.find((c) => !usadas.has(c)) || PALETA[0],
-      repo: "",
+      repo: "", video: "", specs: [],
       marcos: [{ texto: "", feito: false }, { texto: "", feito: false }, { texto: "", feito: false }]
     });
     sel = D.projetos.length - 1; tudo();
@@ -180,13 +180,25 @@
           `<label><input type="radio" name="status" value="${k}" ${p.status === k ? "checked" : ""}><span>${n}</span></label>`).join("")}</div>
       </div>
 
-      <label class="fld"><span>Linha técnica (etiqueta acima do nome)${ico()}</span><input type="text" data-t="tipo" value="${esc(lerT(p.tipo))}" placeholder="${esc(dica(p.tipo))}" maxlength="70"></label>
+      <div class="g2">
+        <label class="fld"><span>Plataforma original</span><input type="text" data-k="plataforma" value="${esc(p.plataforma || "")}" placeholder="PS Vita, Xbox 360…" maxlength="20" list="plats">
+          <datalist id="plats"><option value="PS Vita"><option value="Xbox 360"><option value="PSP"><option value="PS3"></datalist>
+          <small>Aparece como "PS Vita → Android" no cartão.</small></label>
+        <label class="fld"><span>Especificações (separe por vírgula)</span><input type="text" data-specs value="${esc((p.specs || []).join(", "))}" placeholder="Android 9+, arm64, Vulkan 1.1">
+          <small>Viram etiquetas pequenas no cartão.</small></label>
+      </div>
+      <label class="fld"><span>O que a pessoa precisa ter${ico()}</span><input type="text" data-t="requisitos" value="${esc(lerT(p.requisitos))}" placeholder="${esc(dica(p.requisitos) || "ex.: o seu jogo (PKG americano) e o work.bin da sua licença")}" maxlength="120">
+        <small>Aparece como "Requer: …" no cartão. Vazio = não aparece.</small></label>
       <label class="fld"><span>Descrição${ico()}</span><textarea data-t="descricao" rows="3" maxlength="220" placeholder="${esc(dica(p.descricao))}">${esc(lerT(p.descricao))}</textarea>
         <span class="cont" id="contDesc"></span></label>
 
       <div class="g2">
-        <label class="fld"><span>Link do repositório (opcional)</span><input type="url" data-k="repo" value="${esc(p.repo)}" placeholder="https://github.com/…">
-          <small>Se preenchido, o nome e a imagem do cartão abrem esse link.</small></label>
+        <label class="fld"><span>Link do repositório no GitHub</span><input type="url" data-k="repo" value="${esc(p.repo)}" placeholder="https://github.com/…">
+          <small>Jogo lançado: o site mostra "Baixar APK", a versão e os downloads direto das releases.</small></label>
+        <label class="fld"><span>Vídeo do progresso (opcional)</span><input type="url" data-k="video" value="${esc(p.video || "")}" placeholder="https://www.youtube.com/watch?v=…">
+          <small>Botão "Acompanhar no YouTube" dos jogos em desenvolvimento. Vazio = abre o canal.</small></label>
+      </div>
+      <div class="g2">
         <div class="fld"><span>Cor do cartão (barra COMPLETO / listras)</span>
           <div class="cores">${PALETA.map((c) => `<button type="button" data-cor="${c}" class="${p.cor === c ? "sel" : ""}" style="background:${c}" aria-label="Cor ${c}"></button>`).join("")}
             <input type="color" data-k="cor" value="${esc(p.cor || "#4d78f0")}" aria-label="Outra cor"></div></div>
@@ -253,6 +265,8 @@
       if (t.dataset.k === "titulo") $("#editor h2").textContent = v || "Sem título";
       if (t.dataset.k === "descricao") contDesc(p);
       if (t.dataset.k === "cor") document.querySelectorAll(".cores button").forEach((b) => b.classList.toggle("sel", b.dataset.cor === v));
+    } else if (t.dataset.specs != null) {
+      p.specs = t.value.split(",").map((x) => x.trim()).filter(Boolean);
     } else if (t.dataset.t) { gravarT(p, t.dataset.t, t.value); if (t.dataset.t === "descricao") contDesc(p); }
     else if (t.name === "status") p.status = t.value;
     else if (t.dataset.mf != null) p.marcos[+t.dataset.mf].feito = t.checked;
@@ -368,7 +382,7 @@
     const p = sel === "cfg" ? D.projetos[0] : D.projetos[sel];
     if (!p) { $("#previa").innerHTML = ""; return; }
     setLang(lingua);
-    $("#previa").innerHTML = cardHTML({ ...p, imagem: urlImagem(p) });
+    $("#previa").innerHTML = cardHTML({ ...p, imagem: urlImagem(p) }, D);
     $("#pnota").textContent = (sel === "cfg" ? "Prévia do primeiro jogo da lista" : "Prévia") + ` em ${LINGUAS[lingua]}.`;
   }
   $("#previa").addEventListener("click", (e) => { if (e.target.closest("a,button")) e.preventDefault(); });

@@ -139,3 +139,4 @@ body.adm{min-height:100vh}
   .g2,.g3,.ajustes{grid-template-columns:1fr}
   .marco{grid-template-columns:auto 1fr 30px}
 }
+#previa .card{animation:none!important}
