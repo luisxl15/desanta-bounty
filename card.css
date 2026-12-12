@@ -1,0 +1,92 @@
+/* Cartão de jogo: bloco no estilo das páginas de produto da Apple.
+   Usado pelo site e pela prévia do painel. */
+.card{
+  --ok:#30d158;--dev:#ff9f0a;--azul:#0a84ff;
+  position:relative;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;
+  border-radius:30px;background:linear-gradient(180deg,#1c1c1e 0%,#141416 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 30px 60px -30px rgba(0,0,0,.8);
+  font-family:var(--fonte,-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif);
+  color:#f5f5f7;letter-spacing:-.011em;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;
+}
+.card:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 40px 80px -30px rgba(0,0,0,.9),0 0 60px -20px color-mix(in srgb,var(--c) 35%,transparent)}
+.card *{box-sizing:border-box}
+
+/* imagem */
+.card .shot{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0b0b0c;border-radius:0;margin:0;padding:0}
+.card .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.card:hover .shot img{transform:scale(1.04)}
+.card .shot:after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(180deg,transparent,#1c1c1e);pointer-events:none}
+.card .shot .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:700;color:rgba(255,255,255,.14)}
+.card .shot-link{position:absolute;inset:0;display:block}
+
+/* selos de vidro sobre a imagem */
+.card .st,.card .ver{position:absolute;top:16px;z-index:2;display:none;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;
+  font-size:12px;font-weight:600;letter-spacing:0;color:#fff;
+  background:rgba(30,30,32,.45);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.3)}
+.card .st{display:inline-flex;left:16px}
+.card .ver{right:16px}
+.card .ver.on{display:inline-flex}
+.card .st svg{width:12px;height:12px;color:var(--ok)}
+.card .st i{width:7px;height:7px;border-radius:50%;background:var(--dev);box-shadow:0 0 8px var(--dev)}
+.card .st.andamento i{background:var(--azul);box-shadow:0 0 8px var(--azul)}
+
+/* corpo */
+.card .linha1{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 28px 0;min-height:20px}
+.card .plat{font-size:13px;font-weight:600;color:#86868b;letter-spacing:.01em;white-space:nowrap;padding:0;background:none;border:0}
+.card .plat b{color:#86868b;font-weight:400}
+.card .dl{display:none;align-items:center;gap:5px;font-size:13px;color:#86868b;white-space:nowrap}
+.card .dl.on{display:inline-flex}
+.card .dl svg{width:14px;height:14px}
+.card h3{margin:10px 28px 10px;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.03em}
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover{color:#fff}
+.card>p{margin:0 28px;font-size:16px;line-height:1.5;color:#a1a1a6;min-height:0}
+.card .specs{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:18px 28px 0;padding:0}
+.card .specs li{font-size:12px;font-weight:500;padding:5px 11px;border-radius:999px;color:#d2d2d7;background:rgba(255,255,255,.07);border:0}
+
+/* estado: rótulo + linha fina */
+.card .sbar{position:relative;height:4px;margin:46px 28px 0;border-radius:4px;background:rgba(255,255,255,.1);overflow:visible;border:0;box-shadow:none}
+.card .sbar i{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.card .sbar span{position:absolute;left:0;bottom:12px;height:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-shadow:none}
+.card .sbar span svg{width:13px;height:13px}
+.card .sbar.completo span{color:var(--c)}
+.card .sbar.completo i{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000),var(--c));box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.card .sbar.jogavel span{color:var(--dev)}
+.card .sbar.andamento span{color:var(--azul)}
+.card .sbar.jogavel i,.card .sbar.andamento i{background:linear-gradient(90deg,transparent 0%,currentColor 50%,transparent 100%) 0 0/40% 100% no-repeat;animation:dsb-corre 2.4s cubic-bezier(.45,0,.55,1) infinite}
+.card .sbar.jogavel i{color:var(--dev)}
+.card .sbar.andamento i{color:var(--azul)}
+@keyframes dsb-corre{0%{background-position:-60% 0}100%{background-position:160% 0}}
+.card .etapas-t{margin:18px 28px 10px;font-size:13px;color:#86868b}
+.card ul.ms{list-style:none;display:grid;gap:10px;margin:0 28px;padding:0}
+.card ul.ms li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.35;color:#a1a1a6}
+.card ul.ms li:before{content:"";flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #48484a;background:none}
+.card ul.ms li.ok{color:#f5f5f7}
+.card ul.ms li.ok:before{content:"";box-shadow:none;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.2 4.7-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.card .req{display:flex;gap:12px;align-items:flex-start;margin:22px 28px 0;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:0;font-size:14px;line-height:1.45;color:#a1a1a6}
+.card .req svg{flex:none;width:17px;height:17px;margin-top:1px;color:#86868b}
+.card .req b{color:#f5f5f7;font-weight:600}
+
+/* botões em cápsula */
+.card .cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:auto 28px 0;padding:28px 0 30px}
+.card .cta .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;width:auto;padding:0 22px;border-radius:999px;border:0;
+  font:inherit;font-size:15px;font-weight:500;letter-spacing:-.01em;color:#f5f5f7;text-decoration:none;cursor:pointer;
+  background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);text-shadow:none;transition:background .25s,transform .2s}
+.card .cta .btn:hover{background:rgba(255,255,255,.16)}
+.card .cta .btn:active{transform:scale(.97)}
+.card .cta .btn svg{width:16px;height:16px}
+.card .cta .btn-dl{background:#0071e3;color:#fff;box-shadow:0 8px 24px -8px rgba(0,113,227,.8)}
+.card .cta .btn-dl:hover{background:#0077ed}
+.card .cta .btn-yt svg{width:18px;height:18px}
+.card .cta .btn:focus-visible{outline:2px solid #2997ff;outline-offset:3px}
+
+@media (max-width:620px){
+  .card{border-radius:24px}
+  .card .linha1,.card h3,.card>p,.card .specs,.card .sbar,.card .etapas-t,.card ul.ms,.card .req,.card .cta{margin-left:22px;margin-right:22px}
+  .card h3{font-size:26px}
+  .card .cta .btn{flex:1 1 100%;height:48px;font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.card,.card .shot img{transition:none}.card .sbar i{animation:none!important}}
+.card .cta .btn{white-space:nowrap}

@@ -19,8 +19,9 @@ window.DSB = (() => {
       desc: "Ports nativos e gratuitos de jogos para Android. Código aberto, sem emulação.",
       marca: "Ports Nativos de Jogos para Android",
       navProj: "Projetos", navComo: "Como funciona", navApoiar: "Apoiar", navFaq: "Perguntas",
+      slogan: "Jogos de console. Nativos no seu Android.",
       pill: "100% GRATUITO • CÓDIGO ABERTO • SEM EMULAÇÃO",
-      sub: "Jogos de PS Vita e Xbox 360 recompilados para rodar <b>nativos</b> no Android.<br>Todos os ports são gratuitos e de código aberto.",
+      sub: "Jogos de PS Vita e Xbox 360 recompilados para rodar <b>nativos</b> no Android. Todos os ports são gratuitos e de código aberto.",
       verPorts: "Ver os ports", verYT: "Acompanhar no YouTube",
       sLanc: "Ports lançados", sDev: "Em desenvolvimento", sDown: "Downloads", gratis: "Grátis", sPreco: "Para sempre",
       projEye: "Os ports", projTit: "Jogos rodando nativos no Android",
@@ -62,8 +63,9 @@ window.DSB = (() => {
       desc: "Free native game ports for Android. Open source, no emulation.",
       marca: "Native Game Ports for Android",
       navProj: "Projects", navComo: "How it works", navApoiar: "Support", navFaq: "FAQ",
+      slogan: "Console games. Native on your Android.",
       pill: "100% FREE • OPEN SOURCE • NO EMULATION",
-      sub: "PS Vita and Xbox 360 games recompiled to run <b>natively</b> on Android.<br>Every port is free and open source.",
+      sub: "PS Vita and Xbox 360 games recompiled to run <b>natively</b> on Android. Every port is free and open source.",
       verPorts: "See the ports", verYT: "Follow on YouTube",
       sLanc: "Released ports", sDev: "In development", sDown: "Downloads", gratis: "Free", sPreco: "Forever",
       projEye: "The ports", projTit: "Games running natively on Android",
@@ -105,8 +107,9 @@ window.DSB = (() => {
       desc: "Ports nativos y gratuitos de juegos para Android. Código abierto, sin emulación.",
       marca: "Ports Nativos de Juegos para Android",
       navProj: "Proyectos", navComo: "Cómo funciona", navApoiar: "Apoyar", navFaq: "Preguntas",
+      slogan: "Juegos de consola. Nativos en tu Android.",
       pill: "100% GRATIS • CÓDIGO ABIERTO • SIN EMULACIÓN",
-      sub: "Juegos de PS Vita y Xbox 360 recompilados para funcionar <b>nativos</b> en Android.<br>Todos los ports son gratuitos y de código abierto.",
+      sub: "Juegos de PS Vita y Xbox 360 recompilados para funcionar <b>nativos</b> en Android. Todos los ports son gratuitos y de código abierto.",
       verPorts: "Ver los ports", verYT: "Seguir en YouTube",
       sLanc: "Ports lanzados", sDev: "En desarrollo", sDown: "Descargas", gratis: "Gratis", sPreco: "Para siempre",
       projEye: "Los ports", projTit: "Juegos funcionando nativos en Android",
@@ -204,7 +207,7 @@ window.DSB = (() => {
       if (video) botoes.push(`<a class="btn btn-yt" href="${esc(video)}" target="_blank" rel="noopener">${ICO.yt}${esc(t("acompanhar"))}</a>`);
       if (p.repo) botoes.push(`<a class="btn" href="${esc(p.repo)}" target="_blank" rel="noopener">${ICO.arrow}${esc(t("codigo"))}</a>`);
     }
-    return `<article class="card glass ${esc(p.id)}" style="--c:${esc(p.cor || "#4d78f0")}">
+    return `<article class="card ${esc(p.id)}" style="--c:${esc(p.cor || "#4d78f0")}">
       <div class="shot">
         <div class="ph">${esc(p.titulo)}</div>
         ${p.repo ? `<a class="shot-link" href="${esc(p.repo)}" target="_blank" rel="noopener" aria-label="${esc(t("repoDe", p.titulo))}">` : ""}${p.imagem ? `<img src="${esc(p.imagem)}" alt="${esc(p.titulo)}" loading="lazy" onerror="this.remove()">` : ""}${p.repo ? "</a>" : ""}

@@ -26,6 +26,46 @@
   $("#cards").innerHTML = D.projetos.map((p) => cardHTML(p, D)).join("");
   document.querySelectorAll("#cards .card").forEach((c, i) => c.style.setProperty("--i", i));
 
+  // ---------- celular do topo: alterna as telas dos jogos ----------
+  const telas = D.projetos.filter((p) => p.imagem);
+  if (telas.length) {
+    const tela = $("#tela"), pontos = $("#pontos"), palco = $(".palco");
+    tela.innerHTML = telas.map((p, i) => `<img src="${esc(p.imagem)}" alt="${esc(p.titulo)}"${i ? ' loading="lazy"' : ""}>`).join("");
+    pontos.innerHTML = telas.map((p, i) => `<button type="button" data-tela="${i}" aria-label="${esc(p.titulo)}"></button>`).join("");
+    if (telas.length < 2) pontos.remove();
+    let atual = -1, timer = 0;
+    const mostrar = (i) => {
+      atual = (i + telas.length) % telas.length;
+      const p = telas[atual];
+      tela.querySelectorAll("img").forEach((im, k) => im.classList.toggle("on", k === atual));
+      pontos.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === atual));
+      $("#legenda").innerHTML = `<b>${esc(p.titulo)}</b> · ${esc(p.plataforma || "")}${p.plataforma ? " → " : ""}Android`;
+      palco.style.setProperty("--c", p.cor || "#2997ff");
+      clearTimeout(timer);
+      timer = setTimeout(() => mostrar(atual + 1), 4200);
+    };
+    pontos.addEventListener("click", (e) => { const b = e.target.closest("[data-tela]"); if (b) mostrar(+b.dataset.tela); });
+    mostrar(0);
+  }
+
+  // ---------- seções surgem ao rolar ----------
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const alvos = document.querySelectorAll(".palco, .stats, .sec-h, .card, .feat, .aviso, .box, .faq");
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const el = en.target; el.classList.add("in"); io.unobserve(el);
+      setTimeout(() => { el.classList.remove("rv", "in"); el.style.transitionDelay = ""; }, 1600);
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    alvos.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight) return;            // o que já está na tela não some
+      el.classList.add("rv");
+      const irmaos = [...el.parentElement.children].filter((x) => x.matches(".card, .feat, .box"));
+      if (irmaos.length > 1) el.style.transitionDelay = (irmaos.indexOf(el) % 3) * 0.12 + "s";
+      io.observe(el);
+    });
+  }
+
   // versão e downloads direto das releases do GitHub (guardados por 30 min)
   async function releases(repo) {
     const chave = "dsb_rel2_" + repo;

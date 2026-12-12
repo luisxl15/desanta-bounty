@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DeSanta Bounty</title>
 <meta name="description" content="Ports nativos e gratuitos de jogos para Android. Código aberto, sem emulação.">
-<meta name="theme-color" content="#081022">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/img/logo.png">
 <meta property="og:title" content="DeSanta Bounty">
 <meta property="og:description" content="Ports nativos e gratuitos de jogos para Android. Código aberto, sem emulação.">
@@ -14,31 +14,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="card.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- fundo -->
-<div class="sky" aria-hidden="true">
-  <svg class="arcs" viewBox="-220 -80 1080 800" preserveAspectRatio="xMinYMin meet">
-    <defs>
-      <filter id="b30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
-      <filter id="b12" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
-      <filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
-      <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb0ff"/><stop offset=".55" stop-color="#5a7dff"/><stop offset="1" stop-color="#5a7dff" stop-opacity="0"/></linearGradient>
-    </defs>
-    <path d="M330 -30 C 320 110, 230 230, 40 360" fill="none" stroke="#2f62e0" stroke-opacity=".5" stroke-width="120" filter="url(#b30)"/>
-    <path d="M318 -30 C 305 120, 215 235, 30 350" fill="none" stroke="url(#ag)" stroke-opacity=".6" stroke-width="44" filter="url(#b12)"/>
-    <path d="M300 -30 C 285 120, 200 230, 20 340" fill="none" stroke="#a9c8ff" stroke-opacity=".22" stroke-width="6" filter="url(#b4)"/>
-    <path d="M350 -30 C 345 100, 270 210, 110 330" fill="none" stroke="#8a74ff" stroke-opacity=".28" stroke-width="18" filter="url(#b12)"/>
-  </svg>
-  <i class="glow gl1"></i><i class="glow gl2"></i><i class="beam"></i>
-  <div class="cube c1"><div class="spin"><b class="f1"></b><b class="f2"></b><b class="f3"></b><b class="f4"></b><b class="f5"></b><b class="f6"></b></div></div>
-  <div class="cube c2"><div class="spin"><b class="f1"></b><b class="f2"></b><b class="f3"></b><b class="f4"></b><b class="f5"></b><b class="f6"></b></div></div>
-  <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="orb o4"></i><i class="orb o5"></i>
-</div>
-
 <div class="wrap">
-  <header class="glass hdr">
+  <header class="hdr">
     <a class="brand" href="#">
       <img class="logo" src="assets/img/logo.png" alt="">
       <div><b>DeSanta Bounty</b><span class="badge">NATIVE</span><small data-i18n="marca">Ports Nativos de Jogos para Android</small></div>
@@ -58,12 +39,17 @@
   <section class="hero">
     <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f5c542" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><span data-i18n="pill">100% GRATUITO • CÓDIGO ABERTO • SEM EMULAÇÃO</span></span>
     <h1>DeSanta Bounty.</h1>
+    <p class="slogan" data-i18n="slogan"></p>
     <p class="sub" data-i18n-html="sub"></p>
     <div class="hero-cta">
       <a class="btn-pri" href="#projetos" data-i18n="verPorts">Ver os ports</a>
       <a class="btn-sec lnk-yt" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#ff3d3d" d="M15.3 4.2a2 2 0 0 0-1.4-1.4C12.7 2.5 8 2.5 8 2.5s-4.7 0-5.9.3A2 2 0 0 0 .7 4.2C.4 5.4.4 8 .4 8s0 2.6.3 3.8a2 2 0 0 0 1.4 1.4c1.2.3 5.9.3 5.9.3s4.7 0 5.9-.3a2 2 0 0 0 1.4-1.4c.3-1.2.3-3.8.3-3.8s0-2.6-.3-3.8z"/><path fill="#fff" d="M6.4 10.4 10.3 8 6.4 5.6z"/></svg><span data-i18n="verYT">Acompanhar no YouTube</span></a>
     </div>
-    <div class="stats glass">
+    <div class="palco">
+      <div class="aparelho"><div class="tela" id="tela"></div></div>
+      <div class="legenda"><span id="legenda"></span><div class="pontos" id="pontos"></div></div>
+    </div>
+    <div class="stats">
       <div><b id="sLanc">0</b><span data-i18n="sLanc">Ports lançados</span></div>
       <div><b id="sDev">0</b><span data-i18n="sDev">Em desenvolvimento</span></div>
       <div><b id="sDown">—</b><span data-i18n="sDown">Downloads</span></div>
@@ -79,17 +65,17 @@
   <section class="sec" id="como">
     <div class="sec-h"><span class="eyebrow" data-i18n="comoEye">Como funciona</span><h2 data-i18n="comoTit">Recompilado, não emulado</h2></div>
     <div class="feats">
-      <div class="glass feat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></i><h3 data-i18n="f1t"></h3><p data-i18n="f1p"></p></div>
-      <div class="glass feat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></i><h3 data-i18n="f2t"></h3><p data-i18n="f2p"></p></div>
-      <div class="glass feat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></i><h3 data-i18n="f3t"></h3><p data-i18n="f3p"></p></div>
+      <div class="feat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></i><h3 data-i18n="f1t"></h3><p data-i18n="f1p"></p></div>
+      <div class="feat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></i><h3 data-i18n="f2t"></h3><p data-i18n="f2p"></p></div>
+      <div class="feat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></i><h3 data-i18n="f3t"></h3><p data-i18n="f3p"></p></div>
     </div>
-    <div class="aviso glass"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><p data-i18n-html="aviso"></p></div>
+    <div class="aviso"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><p data-i18n-html="aviso"></p></div>
   </section>
 
   <section class="sec" id="apoiar">
     <div class="sec-h"><span class="eyebrow" data-i18n="apoEye">Apoio opcional</span><h2 data-i18n="apoTit">Gostou? Você pode ajudar, se quiser</h2><p data-i18n="apoSub"></p></div>
     <div class="apoio">
-      <div class="glass box meta">
+      <div class="box meta">
         <h4 data-i18n="metaTit">Meta atual</h4>
         <div class="mval"><b id="mTotal">R$ 0</b><span id="mDe"></span></div>
         <div class="bar"><i id="mBar" data-w="0"></i></div>
@@ -100,7 +86,7 @@
         </div>
         <p class="dica" id="dicaTag"></p>
       </div>
-      <div class="glass box">
+      <div class="box">
         <h4 data-i18n="feedTit">Obrigado a quem apoiou</h4>
         <div class="feed" id="feed"></div>
         <button class="btn btn-all" type="button" data-acao="todos" data-i18n="verTodos">Ver todos os apoios (transparência)</button>
@@ -118,7 +104,7 @@
 
 <!-- Transparência: todos os apoios -->
 <div class="modal" id="modal" hidden>
-  <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <button class="mclose" type="button" data-acao="fechar" aria-label="Fechar" data-i18n-label="fechar">✕</button>
     <h3 id="mTitle" data-i18n="mTit">Transparência • Todos os apoios</h3>
     <p class="msub" id="mSync"></p>
@@ -127,7 +113,7 @@
   </div>
 </div>
 
-<div class="toast glass" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="data.js"></script>
 <script src="apoios.js"></script>
