@@ -7,7 +7,7 @@ Site de arrecadação comunitária para ports nativos de jogos para Android ARM6
 
 | Arquivo | Para quê |
 |---|---|
-| `data.js` | **O que você edita:** usuários do LivePix/Ko-fi, projetos, metas, marcos e status |
+| `data.js` | **O que você edita:** usuários do LivePix/Ko-fi, meta do bounty, projetos, etapas e status |
 | `apoios.js` | Lista de apoios, **gerada automaticamente** (não precisa mexer) |
 | `index.html`, `style.css`, `app.js` | A página |
 | `assets/img/` | Logo e imagens dos cartões (proporção 294×140, ex.: 588×280) |
@@ -89,7 +89,8 @@ Abra **https://luisxl15.github.io/desanta-bounty/admin/** e entre com um token d
 No painel você:
 - adiciona, edita, reordena e remove jogos;
 - troca a imagem do cartão (arraste uma captura; dá para ajustar zoom e posição);
-- muda status, tag, descrição, meta, marcos, cor da barra e link do repositório;
+- muda status, tag, descrição, etapas, cor e link do repositório;
+- escreve os textos em português, inglês e espanhol (o site usa o idioma do sistema de quem visita; `?lang=en` força um idioma);
 - ajusta usuários do LivePix/Ko-fi, data de início da contagem e câmbio.
 
 Tudo aparece numa prévia idêntica ao site; **Publicar no site** grava num commit e o site atualiza em ~1 minuto.
@@ -100,10 +101,11 @@ Cada projeto em `data.js` tem:
 
 - `tag`: a tag que a pessoa põe na mensagem (ex.: `#SFXT`)
 - `status`: `completo`, `jogavel` ou `andamento`
-- `meta` e `marcos`: cada marco ganha ✓ quando o valor arrecadado chega nele
+- `meta` (na raiz): a meta única do bounty, que soma todos os apoios
+- `marcos`: etapas do port, `{ "texto": …, "feito": true/false }`; jogo `completo` mostra a barra COMPLETO e todas com ✓
+- `tipo`, `descricao` e o `texto` das etapas aceitam `{ "pt": …, "en": …, "es": … }`
 - `repo` (opcional): o título e a imagem do cartão abrem esse link
 
-`botaoKofi: true` acrescenta um botão "Apoiar via Ko-fi" em cada cartão. O padrão `false` deixa a página igual à arte original.
 
 Para registrar um apoio à mão (Pix direto, por exemplo), acrescente em `apoios.js`:
 

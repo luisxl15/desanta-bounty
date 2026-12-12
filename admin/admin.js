@@ -1,6 +1,16 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
-  const { esc, brl, cardHTML, apoiosValidos, somaProjeto, animarBarras, STATUS_NOME } = window.DSB;
+  const { esc, brl, cardHTML, apoiosValidos, soma, STATUS_NOME, normalizar, tr, setLang } = window.DSB;
+  const LINGUAS = { pt: "Português", en: "English", es: "Español" };
+  let lingua = "pt";       // idioma dos textos em edição (e da prévia)
+  // textos traduzíveis: string (só português) ou { pt, en, es }
+  const lerT = (v) => (v && typeof v === "object" ? v[lingua] ?? "" : lingua === "pt" ? v ?? "" : "");
+  function gravarT(obj, k, val) {
+    const v = obj[k] && typeof obj[k] === "object" ? obj[k] : { pt: obj[k] ?? "" };
+    v[lingua] = val; obj[k] = v;
+  }
+  const dica = (v) => (lingua === "pt" ? "" : tr(v, "pt"));
+  const ico = () => `<span class="tr-ico">${lingua.toUpperCase()}</span>`;
 
   // repositório: <dono>.github.io/<repo>/admin -> dono/repo
   const REPO = location.hostname.endsWith(".github.io")
@@ -94,7 +104,7 @@
   });
 
   function carregar(texto, sha) {
-    D = interpretar(texto);
+    D = normalizar(interpretar(texto));
     D.projetos = D.projetos || [];
     original = serializar(D);
     dataSha = sha;
@@ -141,8 +151,8 @@
       titulo: "Novo jogo", tag: "#NOVO", status: "andamento",
       tipo: "Port Nativo • Recompilação de Código / Android ARM64",
       descricao: "", imagem: "", cor: PALETA.find((c) => !usadas.has(c)) || PALETA[0],
-      meta: 300, repo: "",
-      marcos: [[100, ""], [200, ""], [300, ""]]
+      repo: "",
+      marcos: [{ texto: "", feito: false }, { texto: "", feito: false }, { texto: "", feito: false }]
     });
     sel = D.projetos.length - 1; tudo();
     $("#f-titulo")?.select();
@@ -157,10 +167,11 @@
     $("#editor").innerHTML = `
       <h2>${esc(p.titulo || "Sem título")}</h2>
       <p class="sub2">As mudanças aparecem na prévia na hora; no site, só depois de “Publicar no site”.</p>
+      ${barraLinguas()}
 
       <div class="g2">
         <label class="fld"><span>Nome do jogo</span><input id="f-titulo" type="text" data-k="titulo" value="${esc(p.titulo)}" maxlength="60"></label>
-        <label class="fld"><span>Tag no LivePix</span><input type="text" data-k="tag" value="${esc(p.tag)}" maxlength="21" autocomplete="off">
+        <label class="fld"><span>Tag na mensagem (LivePix e Ko-fi)</span><input type="text" data-k="tag" value="${esc(p.tag)}" maxlength="21" autocomplete="off">
           <small>Só letras e números. É o que o apoiador escreve na mensagem.</small></label>
       </div>
 
@@ -169,14 +180,14 @@
           `<label><input type="radio" name="status" value="${k}" ${p.status === k ? "checked" : ""}><span>${n}</span></label>`).join("")}</div>
       </div>
 
-      <label class="fld"><span>Linha técnica (etiqueta acima do nome)</span><input type="text" data-k="tipo" value="${esc(p.tipo)}" maxlength="70"></label>
-      <label class="fld"><span>Descrição</span><textarea data-k="descricao" rows="3" maxlength="220">${esc(p.descricao)}</textarea>
+      <label class="fld"><span>Linha técnica (etiqueta acima do nome)${ico()}</span><input type="text" data-t="tipo" value="${esc(lerT(p.tipo))}" placeholder="${esc(dica(p.tipo))}" maxlength="70"></label>
+      <label class="fld"><span>Descrição${ico()}</span><textarea data-t="descricao" rows="3" maxlength="220" placeholder="${esc(dica(p.descricao))}">${esc(lerT(p.descricao))}</textarea>
         <span class="cont" id="contDesc"></span></label>
 
       <div class="g2">
         <label class="fld"><span>Link do repositório (opcional)</span><input type="url" data-k="repo" value="${esc(p.repo)}" placeholder="https://github.com/…">
           <small>Se preenchido, o nome e a imagem do cartão abrem esse link.</small></label>
-        <div class="fld"><span>Cor da barra de progresso</span>
+        <div class="fld"><span>Cor do cartão (barra COMPLETO / listras)</span>
           <div class="cores">${PALETA.map((c) => `<button type="button" data-cor="${c}" class="${p.cor === c ? "sel" : ""}" style="background:${c}" aria-label="Cor ${c}"></button>`).join("")}
             <input type="color" data-k="cor" value="${esc(p.cor || "#4d78f0")}" aria-label="Outra cor"></div></div>
       </div>
@@ -198,21 +209,18 @@
       </div>
 
       <div class="sec">
-        <h4>Meta e marcos</h4>
-        <div class="g2">
-          <label class="fld"><span>Meta total (R$)</span><input type="number" data-k="meta" min="1" step="1" value="${esc(p.meta)}"></label>
-          <div class="fld"><span>Arrecadado até agora</span><input type="text" value="${esc(brl(somaProjeto(apoiosValidos(D, A), p.tag)[0]))} (pela tag ${esc(p.tag)})" disabled></div>
-        </div>
-        <div class="fld"><span>Marcos (ganham ✓ quando o valor arrecadado chega neles)</span>
-          <div class="marcos" id="marcos">${(p.marcos || []).map(([v, t], i) => `
+        <h4>Etapas do port</h4>
+        <div class="fld"><span>Marque as etapas prontas (ganham ✓ no cartão). Jogo "Completo" mostra todas com ✓.${ico()}</span>
+          <div class="marcos" id="marcos">${(p.marcos || []).map((m, i) => `
             <div class="marco" data-m="${i}">
-              <div class="rs"><input type="number" min="0" step="1" data-mv="${i}" value="${esc(v)}" aria-label="Valor do marco"></div>
-              <input type="text" data-mt="${i}" value="${esc(t)}" placeholder="O que entrega ao chegar nesse valor" maxlength="80">
-              <button class="x" type="button" data-rm="${i}" aria-label="Remover marco">✕</button>
+              <label class="feito"><input type="checkbox" data-mf="${i}" ${m.feito ? "checked" : ""}> Pronta</label>
+              <input type="text" data-mt="${i}" value="${esc(lerT(m.texto))}" placeholder="${esc(dica(m.texto) || "Descreva a etapa")}" maxlength="80">
+              <button class="x" type="button" data-rm="${i}" aria-label="Remover etapa">✕</button>
             </div>`).join("")}
           </div>
-          <div><button class="btn mini" type="button" id="addMarco">+ Adicionar marco</button></div>
+          <div><button class="btn mini" type="button" id="addMarco">+ Adicionar etapa</button></div>
         </div>
+        <small style="font-size:11px;color:var(--mut)">Apoios com a tag ${esc(p.tag)}: ${esc(brl(soma(apoiosValidos(D, A).filter((a) => String(a.tag || "").toUpperCase() === p.tag))))} (somam na meta do bounty).</small>
       </div>
 
       <div class="rodape-ed">
@@ -223,9 +231,14 @@
     if (im) desenharImagem(p.id);
   }
 
+  function barraLinguas() {
+    return `<div class="langs"><span>Idioma dos textos:</span>${Object.entries(LINGUAS).map(([l, n]) =>
+      `<button type="button" data-lang="${l}" class="${l === lingua ? "sel" : ""}">${n}</button>`).join("")}
+      <small>O site aparece no idioma do sistema de quem visita. Texto em inglês ou espanhol vazio = mostra o português.</small></div>`;
+  }
   function contDesc(p) {
     const c = $("#contDesc"); if (!c) return;
-    const n = (p.descricao || "").length;
+    const n = lerT(p.descricao).length;
     c.textContent = n + " caracteres" + (n > 130 ? " • longa demais pode passar de 2 linhas no cartão" : "");
     c.classList.toggle("alto", n > 130);
   }
@@ -236,40 +249,32 @@
     if (t.dataset.k) {
       let v = t.value;
       if (t.dataset.k === "tag") { v = tagLimpa(v); if (t.value !== v && document.activeElement === t) { const pos = t.selectionStart; t.value = v; t.setSelectionRange(pos, pos); } }
-      if (t.dataset.k === "meta") v = Math.max(0, Math.round(+v || 0));
       p[t.dataset.k] = v;
       if (t.dataset.k === "titulo") $("#editor h2").textContent = v || "Sem título";
       if (t.dataset.k === "descricao") contDesc(p);
       if (t.dataset.k === "cor") document.querySelectorAll(".cores button").forEach((b) => b.classList.toggle("sel", b.dataset.cor === v));
-    } else if (t.name === "status") p.status = t.value;
-    else if (t.dataset.mv != null) p.marcos[+t.dataset.mv][0] = t.value === "" ? "" : Math.max(0, Math.round(+t.value));
-    else if (t.dataset.mt != null) p.marcos[+t.dataset.mt][1] = t.value;
+    } else if (t.dataset.t) { gravarT(p, t.dataset.t, t.value); if (t.dataset.t === "descricao") contDesc(p); }
+    else if (t.name === "status") p.status = t.value;
+    else if (t.dataset.mf != null) p.marcos[+t.dataset.mf].feito = t.checked;
+    else if (t.dataset.mt != null) gravarT(p.marcos[+t.dataset.mt], "texto", t.value);
     else if (t.dataset.aj) { imagens[p.id][t.dataset.aj] = +t.value; desenharImagem(p.id); }
     lista(); previa(); barra();
   });
-  $("#editor").addEventListener("change", (e) => {
-    if (sel === "cfg") return;
-    // ordena os marcos ao sair do campo de valor
-    if (e.target.dataset.mv != null) {
-      const p = D.projetos[sel];
-      p.marcos.sort((a, b) => (+a[0] || 0) - (+b[0] || 0));
-      editor(); previa();
-    }
-  });
   $("#editor").addEventListener("click", (e) => {
+    const lg = e.target.closest("[data-lang]");
+    if (lg) { lingua = lg.dataset.lang; editor(); previa(); return; }
     if (sel === "cfg") return;
     const p = D.projetos[sel];
     const cor = e.target.closest("[data-cor]");
     if (cor) { p.cor = cor.dataset.cor; editor(); lista(); previa(); barra(); return; }
     if (e.target.closest("#addMarco")) {
-      const ult = +(p.marcos.at(-1)?.[0] || 0);
-      p.marcos.push([ult + 100, ""]); editor(); previa(); barra();
+      p.marcos.push({ texto: "", feito: false }); editor(); previa(); barra();
       $(`[data-mt="${p.marcos.length - 1}"]`)?.focus(); return;
     }
     const rm = e.target.closest("[data-rm]");
     if (rm) { p.marcos.splice(+rm.dataset.rm, 1); editor(); previa(); barra(); return; }
     if (e.target.closest("#remover")) {
-      if (!confirm(`Remover "${p.titulo}" do site?\nApoios já feitos com a tag ${p.tag} continuam contando no total arrecadado.`)) return;
+      if (!confirm(`Remover "${p.titulo}" do site?\nApoios já feitos com a tag ${p.tag} continuam contando na meta do bounty.`)) return;
       D.projetos.splice(sel, 1); delete imagens[p.id];
       sel = D.projetos.length ? Math.min(sel, D.projetos.length - 1) : "cfg"; tudo(); return;
     }
@@ -321,13 +326,16 @@
     const dataInicio = D.inicio ? D.inicio.slice(0, 10) : "";
     $("#editor").innerHTML = `
       <h2>Configurações gerais</h2>
-      <p class="sub2">Contas de apoio, links e regras de contagem.</p>
+      <p class="sub2">Meta do bounty, contas de apoio, links e regras de contagem.</p>
+      <div class="g2">
+        <label class="fld"><span>Meta do bounty (R$)</span><input type="number" min="1" step="1" data-c="meta" value="${esc(D.meta)}"><small>Uma meta só, somando todos os apoios.</small></label>
+        <div class="fld"><span>Arrecadado até agora</span><input type="text" value="${esc(brl(soma(apoiosValidos(D, A))))}" disabled></div>
+      </div>
       <div class="g2">
         <label class="fld"><span>Usuário do LivePix</span><input type="text" data-c="livepix" value="${esc(D.livepix)}"><small>livepix.gg/<b>${esc(D.livepix)}</b></small></label>
         <label class="fld"><span>Usuário do Ko-fi</span><input type="text" data-c="kofi" value="${esc(D.kofi)}"><small>ko-fi.com/<b>${esc(D.kofi)}</b></small></label>
       </div>
       <label class="fld"><span>Link do GitHub (botão "GitHub" e "Repositório")</span><input type="url" data-c="github" value="${esc(D.github)}"></label>
-      <label class="chk"><input type="checkbox" data-c="botaoKofi" ${D.botaoKofi ? "checked" : ""}> Mostrar botão "Apoiar via Ko-fi" em cada cartão</label>
       <div class="sec"><h4>Contagem</h4>
         <div class="g2">
           <label class="fld"><span>Contar apoios a partir de</span><input type="date" data-c="inicio" value="${esc(dataInicio)}"><small>Apoios anteriores a essa data não aparecem no site.</small></label>
@@ -343,7 +351,7 @@
     const t = e.target;
     if (t.dataset.c) {
       const k = t.dataset.c;
-      if (k === "botaoKofi") D.botaoKofi = t.checked;
+      if (k === "meta") D.meta = Math.max(0, Math.round(+t.value || 0));
       else if (k === "projetosAtivos") D.projetosAtivos = t.value === "" ? null : Math.max(0, Math.round(+t.value));
       else if (k === "inicio") D.inicio = t.value ? t.value + "T00:00:00-03:00" : null;
       else D[k] = t.value.trim();
@@ -358,10 +366,9 @@
   function previa() {
     const p = sel === "cfg" ? D.projetos[0] : D.projetos[sel];
     if (!p) { $("#previa").innerHTML = ""; return; }
-    const [v, n] = somaProjeto(apoiosValidos(D, A), p.tag);
-    $("#previa").innerHTML = cardHTML({ ...p, imagem: urlImagem(p) }, v, n, D.botaoKofi);
-    const bar = $("#previa .bar i"); if (bar) bar.style.width = bar.dataset.w + "%";
-    $("#pnota").textContent = sel === "cfg" ? "Prévia do primeiro jogo da lista." : "Os valores são os apoios reais já registrados com essa tag.";
+    setLang(lingua);
+    $("#previa").innerHTML = cardHTML({ ...p, imagem: urlImagem(p) });
+    $("#pnota").textContent = (sel === "cfg" ? "Prévia do primeiro jogo da lista" : "Prévia") + ` em ${LINGUAS[lingua]}.`;
   }
   $("#previa").addEventListener("click", (e) => { if (e.target.closest("a,button")) e.preventDefault(); });
 
@@ -379,10 +386,9 @@
       if (!/^#[A-Z0-9]{2,20}$/.test(p.tag)) erros.push(`${nome}: a tag precisa de 2 a 20 letras ou números.`);
       if (tags.has(p.tag)) erros.push(`${nome}: a tag ${p.tag} já está em outro jogo.`);
       tags.add(p.tag);
-      if (!(p.meta > 0)) erros.push(`${nome}: a meta precisa ser maior que zero.`);
-      if (p.marcos.some(([v]) => v === "" || isNaN(+v))) erros.push(`${nome}: há marco sem valor.`);
       if (p.repo && !/^https?:\/\//.test(p.repo)) erros.push(`${nome}: o link do repositório precisa começar com https://`);
     });
+    if (!(D.meta > 0)) erros.push("A meta do bounty precisa ser maior que zero (Configurações gerais).");
     return erros;
   }
   $("#descartar").addEventListener("click", () => {
@@ -430,7 +436,7 @@
         throw Object.assign(new Error("O data.js mudou no GitHub depois que você abriu o painel (outra aba ou edição manual). Copie o que mudou, recarregue a página e refaça."), { conflito: true });
       }
       const nomes = D.projetos.map((p) => p.titulo).join(", ");
-      const commit = await gh.publicar(arquivos, "Painel: atualiza jogos e metas\n\n" + nomes);
+      const commit = await gh.publicar(arquivos, "Painel: atualiza jogos e meta\n\n" + nomes);
       const novo = await gh.lerArquivo("data.js");
       original = texto; dataSha = novo.sha; imagens = {};
       tudo();
