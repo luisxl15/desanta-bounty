@@ -455,3 +455,172 @@ footer{padding:52px 0 8px;font-size:10px}
   .stats div{height:auto;padding:0 6px}
   .stats div:nth-child(3){border-left:0}
 }
+
+/* arco azul: área maior que o desenho, o desfoque some sem bater na borda */
+.arcs{left:calc(min(640px,48vw) * -220 / 640);top:calc(min(640px,48vw) * -80 / 640);width:calc(min(640px,48vw) * 1080 / 640);aspect-ratio:1080/800;overflow:visible}
+
+/* ---------- título em prata cromada ---------- */
+.hero h1{
+  background:
+    linear-gradient(100deg,transparent 38%,rgba(255,255,255,.95) 49%,rgba(255,255,255,.95) 51%,transparent 62%),
+    linear-gradient(180deg,#ffffff 0%,#f1f4f8 18%,#c9d0da 40%,#7b8594 49%,#4f5866 52%,#8f99a8 58%,#d7dde6 76%,#ffffff 92%,#c5ccd6 100%);
+  background-size:260% 100%,100% 100%;
+  background-repeat:no-repeat;
+  background-position:160% 0,0 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:.6px rgba(255,255,255,.22);
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.28)) drop-shadow(0 -1px 0 rgba(0,0,0,.35)) drop-shadow(0 10px 22px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(190,210,255,.16));
+}
+.hero>h1{animation:sobe .8s cubic-bezier(.2,.8,.2,1) .06s both,cromo 6.5s ease-in-out 1.2s infinite}
+@keyframes cromo{0%{background-position:160% 0,0 0}45%,100%{background-position:-60% 0,0 0}}
+.brand b{background:linear-gradient(180deg,#ffffff 0%,#dfe4ea 40%,#8e97a5 52%,#cfd5de 70%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- enfeites do fundo presos ao topo (não seguem a rolagem) ---------- */
+body{background:
+  radial-gradient(70% 40% at 50% 0,rgba(40,80,170,.18),transparent 70%),
+  radial-gradient(50% 30% at 12% 55%,rgba(30,90,150,.12),transparent 70%),
+  radial-gradient(50% 30% at 90% 75%,rgba(120,80,30,.08),transparent 70%),
+  linear-gradient(180deg,#0b1630 0,#081126 900px,#070d1d 100%)}
+.sky{position:absolute;inset:0 0 auto;height:max(100vh,900px);
+  -webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+
+/* =========================================================
+   v3: escala legível, mais respiro, acento prata
+   ========================================================= */
+:root{--prata:linear-gradient(180deg,#ffffff 0%,#e9edf2 30%,#b9c1cc 52%,#e2e6ec 78%,#ffffff 100%)}
+.wrap{width:min(1240px,calc(100% - 40px))}
+/* topo */
+.hdr{height:62px;padding:0 18px;border-radius:16px}
+.logo{width:38px;height:38px;box-shadow:0 0 0 1.5px rgba(220,228,240,.7),0 0 16px rgba(180,200,230,.35)}
+.brand{gap:10px}
+.brand b{font-size:16.5px;font-weight:700}
+.brand small{font-size:11px}
+nav{gap:30px;font-size:13.5px;font-weight:500}
+nav a{color:#c9d1dd}
+.hbtn{height:32px;font-size:12.5px;padding:0 12px;border-radius:9px;gap:7px}
+.hbtn svg{width:15px;height:15px}
+/* destaque */
+.hero{padding:84px 0 10px}
+.pill{height:28px;font-size:11px;padding:0 14px;letter-spacing:.08em}
+.pill svg{width:12px;height:12px}
+.hero h1{font-size:82px;line-height:88px;letter-spacing:-.05em;margin:20px 0 14px;font-weight:800}
+.sub{font-size:18px;line-height:29px;max-width:700px;color:#c3cbd7}
+.hero-cta{gap:12px;margin-top:32px}
+.btn-pri,.btn-sec{height:48px;padding:0 26px;border-radius:12px;font-size:15px}
+.btn-sec svg{width:19px;height:19px}
+.btn-pri{color:#0b1220;background:var(--prata);border:1px solid rgba(255,255,255,.7);box-shadow:0 12px 30px -10px rgba(210,225,245,.55),inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.12)}
+.btn-pri:hover{box-shadow:0 16px 36px -10px rgba(220,232,250,.75),inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.12)}
+.stats{margin-top:44px;grid-template-columns:repeat(4,180px);height:82px;border-radius:16px}
+.stats b{font-size:27px;line-height:32px;font-weight:700;background:var(--prata);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font-size:12px;margin-top:3px}
+/* seções */
+.sec{padding-top:120px}
+.sec-h{max-width:720px;margin-bottom:40px}
+.eyebrow{font-size:12px;letter-spacing:.24em;color:#aebbd0;display:inline-flex;align-items:center;gap:12px}
+.eyebrow:before,.eyebrow:after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,rgba(190,205,225,.6))}
+.eyebrow:after{transform:scaleX(-1)}
+.sec-h h2{font-size:44px;line-height:50px;margin:12px 0 14px;letter-spacing:-.04em;background:var(--prata);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-h p{font-size:16.5px;line-height:27px}
+/* cartões */
+.cards{gap:22px}
+.card{padding:14px 14px 16px;border-radius:18px}
+.card .shot{border-radius:12px}
+.linha1{margin-top:16px}
+.plat{font-size:11.5px;padding:4px 10px;border-radius:7px}
+.dl{font-size:12px;gap:5px}
+.dl svg{width:13px;height:13px}
+.ver{height:22px;line-height:20px;font-size:11.5px;padding:0 8px;border-radius:7px;right:8px;top:8px}
+.st{height:24px;font-size:11px;font-weight:600;padding:0 9px 0 8px;border-radius:7px;left:8px;top:8px;gap:5px}
+.badge{font-size:10px;padding:3px 7px 2px;border-radius:5px;color:#e6ebf2;border-color:rgba(220,228,240,.45);background:rgba(200,210,225,.12)}
+.card h3{font-size:20px;line-height:25px;margin:12px 0 8px;letter-spacing:-.02em}
+.card p{font-size:13.5px;line-height:21px;min-height:84px}
+.specs{gap:6px;margin-top:14px}
+.specs li{font-size:11.5px;padding:3px 9px;border-radius:6px}
+.sbar{margin:16px 0 14px}
+.etapas-t{font-size:12px;margin:-2px 0 8px}
+ul.ms{gap:7px;margin-bottom:16px}
+ul.ms li{font-size:13px;line-height:18px}
+.req{font-size:12.5px;line-height:19px;padding:11px 12px;border-radius:10px;gap:9px;margin-bottom:16px}
+.req svg{width:15px;height:15px;margin-top:2px}
+.cta{gap:8px}
+.cta .btn{height:42px;font-size:13.5px;border-radius:10px}
+.cta .btn svg{width:16px;height:16px}
+/* como funciona */
+.feats{gap:22px}
+.feat{padding:30px 28px 32px;border-radius:18px}
+.feat i{width:48px;height:48px;border-radius:14px;margin-bottom:20px;color:#e4e9f0;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border-color:rgba(255,255,255,.22)}
+.feat i svg{width:23px;height:23px}
+.feat h3{font-size:19px;margin-bottom:10px;letter-spacing:-.02em}
+.feat p{font-size:15px;line-height:24px}
+.aviso{margin-top:22px;padding:18px 24px;border-radius:14px;gap:16px}
+.aviso p{font-size:14.5px;line-height:22px}
+.aviso i svg{width:26px;height:26px}
+/* apoio */
+.apoio{max-width:1000px;gap:22px}
+.apoio .box{padding:26px;border-radius:18px}
+.apoio .box h4{font-size:17px;margin-bottom:16px}
+.apoio .mval b{font-size:42px;line-height:46px;background:var(--prata);-webkit-background-clip:text;background-clip:text;color:transparent}
+.apoio .mval span{font-size:14px}
+.apoio .meta .bar{height:11px;margin:16px 0 12px}
+.apoio .meta .prog{font-size:13.5px}
+.apoio .cta2{margin-top:22px;gap:10px}
+.apoio .cta2 .btn{height:46px;font-size:14.5px;border-radius:11px}
+.apoio .cta2 .btn svg{width:18px;height:18px}
+.dica{margin-top:18px;font-size:13px;line-height:26px}
+.tg{font-size:12px;padding:2px 8px;border-radius:6px}
+.apoio .feed{font-size:14px;line-height:21px;gap:14px}
+.apoio .feed>div:not(.empty){grid-template-columns:32px 1fr;gap:12px;align-items:center}
+.apoio .av{width:32px;height:32px;font-size:13px}
+.apoio .empty{font-size:14px}
+.apoio .btn-all{height:42px;font-size:13.5px;margin-top:22px;border-radius:10px}
+/* perguntas */
+.faq{max-width:860px;gap:12px}
+.faq details{border-radius:14px}
+.faq summary{padding:20px 24px;font-size:16.5px}
+.faq summary:after{width:28px;height:28px;font-size:18px;border-radius:9px;color:#e4e9f0;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}
+.faq details p{padding:0 24px 22px;font-size:15px;line-height:25px}
+footer{padding:90px 0 14px;font-size:12.5px}
+
+@media (max-width:1280px){.cards{grid-template-columns:repeat(2,1fr)}.card p{min-height:0}}
+@media (max-width:1000px){nav{display:none}}
+@media (max-width:860px){.stats{grid-template-columns:repeat(4,1fr);width:100%}}
+@media (max-width:620px){
+  .wrap{width:calc(100% - 24px)}
+  .hdr{height:58px;padding:0 12px}
+  .logo{width:34px;height:34px}
+  .brand b{font-size:15px}
+  .hbtn{height:34px;padding:0 10px}
+  .hero{padding:44px 0 0}
+  .pill{height:auto;font-size:9.5px;letter-spacing:.06em;padding:6px 12px}
+  .hero h1{font-size:46px;line-height:50px;margin:16px 0 12px}
+  .sub{font-size:15.5px;line-height:25px}
+  .btn-pri,.btn-sec{height:46px;font-size:14.5px}
+  .stats{grid-template-columns:1fr 1fr;height:auto;padding:16px 0;row-gap:16px;margin-top:32px}
+  .stats b{font-size:24px;line-height:28px}
+  .stats span{font-size:11.5px}
+  .sec{padding-top:80px}
+  .sec-h{margin-bottom:28px}
+  .sec-h h2{font-size:32px;line-height:37px}
+  .sec-h p{font-size:15px;line-height:24px}
+  .cards{grid-template-columns:1fr;gap:18px}
+  .card h3{font-size:21px}
+  .card p{font-size:14px;line-height:22px}
+  .cta .btn{height:46px;font-size:14px}
+  .feat{padding:24px 22px}
+  .aviso{padding:16px 18px;align-items:flex-start}
+  .apoio .box{padding:22px 18px}
+  .apoio .cta2{grid-template-columns:1fr}
+  .faq summary{padding:18px;font-size:15.5px}
+  .faq details p{padding:0 18px 18px;font-size:14.5px}
+}
+@media (max-width:360px){.hero h1{font-size:40px;line-height:44px}.sec-h h2{font-size:28px;line-height:33px}}
+.st svg{width:12px;height:12px}
+.sbar{height:24px;border-radius:12px}
+.sbar span{font-size:10.5px;gap:6px}
+.sbar span svg{width:12px;height:12px}
+ul.ms li svg{width:14px;height:14px}
+.sec-h h2,.sec-h p,.sub,.hero h1{text-wrap:balance}
+@media (max-width:620px){
+  .brand small{display:none}
+  .cube,.beam{display:none}
+}
