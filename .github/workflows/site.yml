@@ -65,7 +65,7 @@ jobs:
       - name: Montar o site
         run: |
           mkdir _site
-          cp -r index.html style.css app.js card.js data.js apoios.js assets admin _site/
+          cp -r index.html style.css card.css app.js card.js data.js apoios.js assets admin _site/
           # marca a versão nos arquivos para o navegador não mostrar dados antigos
           v=$(git rev-parse --short HEAD)
           sed -i -E "s/(href=\"(style|card)\.css|src=\"(data|apoios|app|card)\.js)\"/\1?v=$v\"/g" _site/index.html
