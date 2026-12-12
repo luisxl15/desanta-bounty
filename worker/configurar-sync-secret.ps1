@@ -1,7 +1,8 @@
 # Cria uma senha aleatória e grava no Worker e no GitHub como SYNC_SECRET.
 # A senha nunca aparece na tela nem fica salva em arquivo.
-# Uso (na pasta worker):  .\configurar-sync-secret.ps1
+# Uso: powershell -ExecutionPolicy Bypass -File <caminho>\configurar-sync-secret.ps1
 $ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
 $bytes = New-Object byte[] 32
 [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
 $segredo = ([Convert]::ToBase64String($bytes) -replace '[+/=]', '')

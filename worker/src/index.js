@@ -29,7 +29,7 @@ async function dispararSite(env) {
     },
     body: JSON.stringify({ event_type: "apoio" })
   });
-  if (!r.ok) console.log("dispatch falhou", r.status, await r.text());
+  if (!r.ok) console.log("dispatch falhou", r.status, "permissão exigida:", r.headers.get("x-accepted-github-permissions"), await r.text());
 }
 
 export default {
