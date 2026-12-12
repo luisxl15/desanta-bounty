@@ -71,14 +71,16 @@ async function livepix() {
   if (!tk.ok) throw new Error(`LivePix token: HTTP ${tk.status} ${await tk.text()}`);
   const { access_token } = await tk.json();
 
-  let novos = 0, total = 0;
-  for (let pagina = 1; pagina <= 100; pagina++) {
+  let novos = 0, total = 0, primeiroAnterior = null;
+  for (let pagina = 1; pagina <= 200; pagina++) {
     const r = await fetch(`https://api.livepix.gg/v2/messages?page=${pagina}&limit=100`, {
       headers: { authorization: "Bearer " + access_token }
     });
     if (!r.ok) throw new Error(`LivePix mensagens: HTTP ${r.status} ${await r.text()}`);
     const { data } = await r.json();
     if (!Array.isArray(data) || !data.length) break;
+    if (data[0]?.id === primeiroAnterior) break; // a API repetiu a página: acabou
+    primeiroAnterior = data[0]?.id;
     for (const m of data) {
       total++;
       const chave = "lp_" + m.id;
@@ -97,7 +99,6 @@ async function livepix() {
       });
       novos++;
     }
-    if (data.length < 100) break;
   }
   console.log(`LivePix: ${total} mensagens lidas, ${novos} novas.`);
 }
