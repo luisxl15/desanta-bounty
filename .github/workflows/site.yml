@@ -1,0 +1,74 @@
+name: Apoios e publicação
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/10 * * * *"   # busca no LivePix a cada ~10 min (o GitHub pode atrasar)
+  repository_dispatch:
+    types: [apoio]           # disparado pelo Worker quando chega um webhook
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: desanta-bounty
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    outputs:
+      mudou: ${{ steps.commit.outputs.mudou }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Buscar apoios (LivePix + Ko-fi)
+        continue-on-error: true
+        run: node scripts/sync.mjs
+        env:
+          LIVEPIX_CLIENT_ID: ${{ secrets.LIVEPIX_CLIENT_ID }}
+          LIVEPIX_CLIENT_SECRET: ${{ secrets.LIVEPIX_CLIENT_SECRET }}
+          WORKER_URL: ${{ vars.WORKER_URL }}
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+      - name: Salvar apoios novos
+        id: commit
+        run: |
+          if git diff --quiet -- apoios.js; then
+            echo "mudou=0" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "desanta-bounty-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add apoios.js
+            git commit -m "Atualiza apoios"
+            git pull --rebase origin main
+            git push origin HEAD:main
+            echo "mudou=1" >> "$GITHUB_OUTPUT"
+          fi
+
+  publicar:
+    needs: sincronizar
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.sincronizar.outputs.mudou == '1'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Montar o site
+        run: |
+          mkdir _site
+          cp -r index.html style.css app.js data.js apoios.js assets _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

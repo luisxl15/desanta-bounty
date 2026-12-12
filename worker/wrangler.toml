@@ -1,0 +1,10 @@
+name = "desanta-bounty-webhook"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+GITHUB_REPO = "luisxl15/desanta-bounty"
+
+[[kv_namespaces]]
+binding = "APOIOS"
+id = "COLE_AQUI_O_ID_DO_KV"   # npx wrangler kv namespace create APOIOS
