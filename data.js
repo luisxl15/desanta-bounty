@@ -2,7 +2,7 @@
 // Os apoios NÃO ficam aqui: o arquivo apoios.js é gerado automaticamente
 // pela sincronização (LivePix + Ko-fi). Valores em reais (BRL).
 window.DESANTA = {
-  livepix: "SEU_USUARIO_LIVEPIX",                      // https://livepix.gg/<usuario>
+  livepix: "luisxl15",                                // https://livepix.gg/<usuario>
   kofi: "SEU_USUARIO_KOFI",                            // https://ko-fi.com/<usuario>
   github: "https://github.com/luisxl15",
 
