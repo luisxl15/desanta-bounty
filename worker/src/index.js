@@ -4,14 +4,14 @@
 //   GET  /eventos  <- GitHub Actions lê os apoios do Ko-fi guardados aqui
 // Cada webhook válido dispara o workflow do site (repository_dispatch "apoio").
 //
-// Variáveis: GITHUB_REPO (vars). Segredos: KOFI_TOKEN, GITHUB_TOKEN, SYNC_SECRET, LIVEPIX_CLIENT_ID.
+// Variáveis: GITHUB_REPO, LIVEPIX_CLIENT_ID (vars). Segredos: KOFI_TOKEN, GITHUB_TOKEN, SYNC_SECRET.
 // KV: APOIOS.
 
 const ok = (txt = "ok", status = 200) => new Response(txt, { status });
 const json = (obj) => new Response(JSON.stringify(obj), { headers: { "content-type": "application/json" } });
 
 function iguais(a, b) {
-  a = String(a || ""); b = String(b || "");
+  a = String(a || "").trim(); b = String(b || "").trim();
   if (!a || a.length !== b.length) return false;
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -22,7 +22,7 @@ async function dispararSite(env) {
   const r = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/dispatches`, {
     method: "POST",
     headers: {
-      authorization: "Bearer " + env.GITHUB_TOKEN,
+      authorization: "Bearer " + String(env.GITHUB_TOKEN || "").trim(),
       accept: "application/vnd.github+json",
       "content-type": "application/json",
       "user-agent": "desanta-bounty-worker"
@@ -39,7 +39,7 @@ export default {
     if (req.method === "POST" && url.pathname === "/kofi") {
       let d;
       try { d = JSON.parse((await req.formData()).get("data")); } catch { return ok("dados inválidos", 400); }
-      if (!iguais(d.verification_token, env.KOFI_TOKEN)) return ok("token inválido", 403);
+      if (!env.KOFI_TOKEN || !iguais(d.verification_token, env.KOFI_TOKEN)) return ok("token inválido", 403);
       const publico = !!d.is_public;
       // guarda só o necessário (o e-mail do apoiador nunca é salvo)
       const ev = {
@@ -67,7 +67,7 @@ export default {
     }
 
     if (req.method === "GET" && url.pathname === "/eventos") {
-      if (!iguais(req.headers.get("authorization"), "Bearer " + env.SYNC_SECRET)) return ok("não autorizado", 401);
+      if (!env.SYNC_SECRET || !iguais(req.headers.get("authorization"), "Bearer " + String(env.SYNC_SECRET).trim())) return ok("não autorizado", 401);
       const eventos = [];
       let cursor;
       do {

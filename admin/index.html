@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel • DeSanta Bounty</title>
+<link rel="icon" href="../assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+<div class="sky" aria-hidden="true"></div>
+
+<div class="awrap">
+  <header class="glass hdr">
+    <a class="brand" href="../" title="Ver o site">
+      <img class="logo" src="../assets/img/logo.png" alt="">
+      <div><b>DeSanta Bounty</b><span class="badge">PAINEL</span><small>Jogos, metas e configurações</small></div>
+    </a>
+    <div class="hsp"></div>
+    <div class="hright">
+      <a class="hbtn" href="../" target="_blank" rel="noopener">Ver site ↗</a>
+      <span class="hbtn quem" id="quem" hidden></span>
+      <button class="hbtn" id="sair" type="button" hidden>Sair</button>
+    </div>
+  </header>
+
+  <!-- entrar -->
+  <section class="login glass" id="telaLogin">
+    <h2>Entrar no painel</h2>
+    <p class="sub2">O painel grava as mudanças direto no repositório <b id="repoNome"></b>. Para isso ele precisa de um token do GitHub com acesso só a esse repositório.</p>
+    <form id="formLogin">
+      <label class="fld"><span>Token do GitHub</span>
+        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required></label>
+      <label class="chk"><input id="lembrar" type="checkbox" checked> Lembrar neste navegador</label>
+      <button class="btn pri" type="submit">Entrar</button>
+      <p class="erro" id="erroLogin" hidden></p>
+    </form>
+    <details class="ajuda">
+      <summary>Como criar o token</summary>
+      <ol>
+        <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li><b>Token name:</b> DeSanta Bounty. <b>Expiration:</b> o prazo que preferir.</li>
+        <li><b>Repository access:</b> <i>Only select repositories</i> → <b>desanta-bounty</b>.</li>
+        <li><b>Permissions → Repository permissions:</b> <b>Contents</b> = <i>Read and write</i>. Opcional: <b>Actions</b> = <i>Read-only</i>, para ver aqui o status da publicação.</li>
+        <li>Clique em <b>Generate token</b>, copie e cole acima.</li>
+      </ol>
+      <p>Esse mesmo token serve para o <code>GITHUB_TOKEN</code> do Worker.</p>
+    </details>
+    <button class="lnk" id="modoLocal" type="button" hidden>Testar sem GitHub (modo local, nada é publicado)</button>
+  </section>
+
+  <!-- painel -->
+  <section class="painel" id="telaPainel" hidden>
+    <aside class="lista glass">
+      <div class="lhead"><h3>Jogos</h3><button class="btn mini" id="novo" type="button">+ Novo jogo</button></div>
+      <ul id="lista"></ul>
+      <button class="cfgbtn" id="abrirCfg" type="button">⚙ Configurações gerais</button>
+    </aside>
+
+    <section class="editor glass" id="editor"></section>
+
+    <aside class="previa">
+      <div class="ptitle">Prévia no site</div>
+      <div id="previa"></div>
+      <p class="pnota" id="pnota"></p>
+    </aside>
+  </section>
+</div>
+
+<!-- barra de publicação -->
+<div class="pub glass" id="pub" hidden>
+  <span id="pubTxt"></span>
+  <div class="pubb">
+    <button class="btn" id="descartar" type="button">Descartar</button>
+    <button class="btn pri" id="publicar" type="button">Publicar no site</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card glass"><button class="mclose" type="button" data-fechar aria-label="Fechar">✕</button><div id="modalCorpo"></div></div>
+</div>
+<div class="toast glass" id="toast" role="status"></div>
+
+<script src="../data.js"></script>
+<script src="../apoios.js"></script>
+<script src="../card.js"></script>
+<script src="github.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

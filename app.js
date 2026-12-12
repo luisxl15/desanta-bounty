@@ -16,19 +16,7 @@
     ]
   } : null;
 
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const r2 = (v) => Math.round(v * 100) / 100;
-  const brl = (v) => "R$ " + (Number.isInteger(r2(v))
-    ? r2(v).toLocaleString("pt-BR")
-    : r2(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-  const pctTxt = (p) => (p >= 100 ? "100" : p.toFixed(1));
-  const anon = (n) => !n || /^an[oô]nimo$/i.test(String(n).trim());
-  const contar = (lista) => {
-    const nomes = new Set(); let anonimos = 0;
-    lista.forEach((a) => (anon(a.nome) ? anonimos++ : nomes.add(String(a.nome).trim().toLowerCase())));
-    return nomes.size + anonimos;
-  };
-  const T = (t) => String(t || "").toUpperCase();
+  const { esc, brl, anon, contar, cardHTML, somaProjeto, animarBarras, T } = window.DSB;
 
   const linkLP = "https://livepix.gg/" + encodeURIComponent(D.livepix);
   const linkKF = "https://ko-fi.com/" + encodeURIComponent(D.kofi);
@@ -36,8 +24,7 @@
   $("#lpBtn").href = linkLP;
 
   // ---------- números ----------
-  const INICIO = D.inicio ? Date.parse(D.inicio) : 0;
-  const apoios = (A.apoios || []).filter((a) => a.fonte === "manual" || !INICIO || Date.parse(a.data) >= INICIO);
+  const apoios = window.DSB.apoiosValidos(D, A);
   const doProjeto = (tag) => apoios.filter((a) => T(a.tag) === T(tag));
   const total = DEMO ? DEMO.total : apoios.reduce((s, a) => s + (+a.valor || 0), 0);
   $("#sProj").textContent = DEMO ? DEMO.projetos : (D.projetosAtivos ?? D.projetos.length);
@@ -48,51 +35,12 @@
   const tags = D.projetos.map((p) => p.tag).sort();
   $("#howTags").textContent = "Use a tag correspondente (" + tags.join(", ") + ")";
 
-  // ---------- ícones ----------
-  const ICO = {
-    check: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.3 2.2 4.7-5"/></svg>',
-    tag: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 2.5A1 1 0 0 1 2.5 1.5h4.6a1 1 0 0 1 .7.3l6.6 6.6a1 1 0 0 1 0 1.4l-4.6 4.6a1 1 0 0 1-1.4 0L1.8 7.8a1 1 0 0 1-.3-.7zM5 6.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>',
-    copy: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="5" y="5" width="9" height="9" rx="1.6"/><path d="M11 5V3.6A1.6 1.6 0 0 0 9.4 2H3.6A1.6 1.6 0 0 0 2 3.6v5.8A1.6 1.6 0 0 0 3.6 11H5"/></svg>',
-    livepix: '<svg viewBox="0 0 16 16"><g fill="#3cd3bf"><rect x="5.6" y="0.9" width="4.8" height="4.8" rx="1.1" transform="rotate(45 8 3.3)"/><rect x="5.6" y="10.3" width="4.8" height="4.8" rx="1.1" transform="rotate(45 8 12.7)"/><rect x="0.9" y="5.6" width="4.8" height="4.8" rx="1.1" transform="rotate(45 3.3 8)"/><rect x="10.3" y="5.6" width="4.8" height="4.8" rx="1.1" transform="rotate(45 12.7 8)"/></g></svg>',
-    kofi: '<svg viewBox="0 0 16 16"><path fill="#ff6b6b" d="M2 4h9.2a2.8 2.8 0 0 1 0 5.6h-.5A4.2 4.2 0 0 1 6.6 13H5.2A3.2 3.2 0 0 1 2 9.8zm9 1.6v2.4h.2a1.2 1.2 0 0 0 0-2.4z"/></svg>'
-  };
-  const STATUS = {
-    completo: ICO.check + "COMPLETO",
-    jogavel: "<i></i>EM ANDAMENTO / JOGÁVEL",
-    andamento: "<i></i>EM ANDAMENTO"
-  };
-
   // ---------- cartões ----------
   $("#cards").innerHTML = D.projetos.map((p) => {
-    const lista = doProjeto(p.tag);
-    const [v, n] = DEMO && DEMO.porTag[T(p.tag)]
-      ? DEMO.porTag[T(p.tag)]
-      : [lista.reduce((s, a) => s + (+a.valor || 0), 0), contar(lista)];
-    const pct = Math.min(100, (v / p.meta) * 100);
-    return `<article class="card glass ${esc(p.id)}">
-      <div class="shot">
-        <div class="ph">${esc(p.titulo)}</div>
-        ${p.repo ? `<a class="shot-link" href="${esc(p.repo)}" target="_blank" rel="noopener" aria-label="Repositório de ${esc(p.titulo)}">` : ""}<img src="${esc(p.imagem)}" alt="${esc(p.titulo)}" loading="lazy" onerror="this.remove()">${p.repo ? "</a>" : ""}
-        <span class="st ${esc(p.status)}">${STATUS[p.status] || STATUS.andamento}</span>
-      </div>
-      <span class="chip">${esc(p.tipo)}</span>
-      <h3>${p.repo ? `<a href="${esc(p.repo)}" target="_blank" rel="noopener">${esc(p.titulo)}</a>` : esc(p.titulo)}</h3>
-      <p>${esc(p.descricao)}</p>
-      <div class="tagrow">
-        <span class="tag">${ICO.tag}Tag no LivePix: ${esc(p.tag)}</span>
-        <button class="copy" type="button" title="Copiar tag" aria-label="Copiar tag ${esc(p.tag)}" data-tag="${esc(p.tag)}">${ICO.copy}</button>
-      </div>
-      <div class="bar"><i data-w="${pct}"></i></div>
-      <div class="prog">${brl(v)} de ${brl(p.meta)} (${pctTxt(pct)}%) <span>• ${n} apoiadores</span></div>
-      <ul class="ms">${p.marcos.map(([m, t]) => `<li class="${v >= m ? "ok" : ""}"><span><b>${brl(m)}:</b> ${esc(t)}</span></li>`).join("")}</ul>
-      <div class="cta">
-        <button class="btn" type="button" data-go="lp" data-tag="${esc(p.tag)}">${ICO.livepix}Apoiar via LivePix (${esc(p.tag)})</button>
-        ${D.botaoKofi ? `<button class="btn" type="button" data-go="kf" data-tag="${esc(p.tag)}">${ICO.kofi}Apoiar via Ko-fi (${esc(p.tag)})</button>` : ""}
-      </div>
-    </article>`;
+    const [v, n] = DEMO && DEMO.porTag[T(p.tag)] ? DEMO.porTag[T(p.tag)] : somaProjeto(apoios, p.tag);
+    return cardHTML(p, v, n, D.botaoKofi);
   }).join("");
-  requestAnimationFrame(() => setTimeout(() =>
-    document.querySelectorAll(".bar i").forEach((i) => (i.style.width = i.dataset.w + "%")), 60));
+  animarBarras();
 
   // ---------- últimos apoios ----------
   const recentes = [...apoios].sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));

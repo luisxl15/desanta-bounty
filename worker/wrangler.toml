@@ -4,6 +4,7 @@ compatibility_date = "2026-11-01"
 
 [vars]
 GITHUB_REPO = "luisxl15/desanta-bounty"
+LIVEPIX_CLIENT_ID = "c3be5c9f-e23c-496b-9dc9-748ad6083cad"
 
 [[kv_namespaces]]
 binding = "APOIOS"
