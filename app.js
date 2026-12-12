@@ -36,7 +36,8 @@
   $("#lpBtn").href = linkLP;
 
   // ---------- números ----------
-  const apoios = A.apoios || [];
+  const INICIO = D.inicio ? Date.parse(D.inicio) : 0;
+  const apoios = (A.apoios || []).filter((a) => a.fonte === "manual" || !INICIO || Date.parse(a.data) >= INICIO);
   const doProjeto = (tag) => apoios.filter((a) => T(a.tag) === T(tag));
   const total = DEMO ? DEMO.total : apoios.reduce((s, a) => s + (+a.valor || 0), 0);
   $("#sProj").textContent = DEMO ? DEMO.projetos : (D.projetosAtivos ?? D.projetos.length);

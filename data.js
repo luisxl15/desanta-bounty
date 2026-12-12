@@ -10,6 +10,9 @@ window.DESANTA = {
   // true  = mostra também um botão "Apoiar via Ko-fi" em cada cartão.
   botaoKofi: false,
 
+  // Só contam apoios feitos a partir desta data (horário de Brasília).
+  inicio: "2026-12-12T00:00:00-03:00",
+
   // Número exibido em "Projetos Ativos". null = conta os cartões abaixo.
   projetosAtivos: null,
 

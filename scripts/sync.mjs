@@ -20,8 +20,11 @@ function carregar(arquivo, chave) {
 
 const CFG = carregar(ARQ_CFG, "DESANTA");
 const estado = fs.existsSync(ARQ_APOIOS) ? carregar(ARQ_APOIOS, "DESANTA_APOIOS") : null;
-const apoios = new Map((estado?.apoios || []).map((a) => [a.id, a]));
-const antes = apoios.size;
+const INICIO = CFG.inicio ? Date.parse(CFG.inicio) : 0;
+const valeData = (d) => !INICIO || Date.parse(d) >= INICIO;
+// apoios anteriores ao início saem da lista (os manuais ficam sempre)
+const apoios = new Map((estado?.apoios || []).filter((a) => a.fonte === "manual" || valeData(a.data)).map((a) => [a.id, a]));
+const antes = (estado?.apoios || []).length;
 
 // ---------- tags ----------
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -79,7 +82,7 @@ async function livepix() {
     for (const m of data) {
       total++;
       const chave = "lp_" + m.id;
-      if (apoios.has(chave)) continue;
+      if (apoios.has(chave) || !valeData(m.createdAt)) continue;
       const tag = acharTag(m.message);
       const original = (Number(m.amount) || 0) / 100; // a API usa centavos
       apoios.set(chave, {
@@ -109,7 +112,7 @@ async function kofi() {
   let novos = 0;
   for (const e of eventos || []) {
     const chave = "kf_" + e.message_id;
-    if (apoios.has(chave)) continue;
+    if (apoios.has(chave) || !valeData(e.timestamp)) continue;
     const tag = acharTag(e.message);
     const original = Number(e.amount) || 0;
     apoios.set(chave, {
@@ -142,7 +145,7 @@ if (apoios.size !== antes) {
   fs.writeFileSync(ARQ_APOIOS,
     '// Gerado por scripts/sync.mjs. Apoios manuais podem ser acrescentados com id "m_..." e fonte "manual".\n' +
     "window.DESANTA_APOIOS = " + JSON.stringify(saida, null, 2) + ";\n");
-  console.log(`apoios.js atualizado: ${apoios.size - antes} apoio(s) novo(s).`);
+  console.log(`apoios.js atualizado: ${antes} -> ${apoios.size} apoio(s).`);
 } else {
   console.log("Nada novo.");
 }

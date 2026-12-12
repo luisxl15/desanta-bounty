@@ -7,4 +7,4 @@ GITHUB_REPO = "luisxl15/desanta-bounty"
 
 [[kv_namespaces]]
 binding = "APOIOS"
-id = "COLE_AQUI_O_ID_DO_KV"   # npx wrangler kv namespace create APOIOS
+id = "1f0f2f9e3e104befa8f7df3ea89735e2"
