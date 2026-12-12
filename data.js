@@ -3,9 +3,10 @@ window.DESANTA = {
   "livepix": "luisxl15",
   "kofi": "luisxl15",
   "github": "https://github.com/luisxl15",
+  "youtube": "https://www.youtube.com/@desanta5413",
   "projetosAtivos": null,
   "inicio": "2026-12-12T00:00:00-03:00",
-  "meta": 1000,
+  "meta": 250,
   "cambio": {
     "USD": 5.4,
     "EUR": 5.9,

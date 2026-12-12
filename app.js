@@ -27,6 +27,7 @@
   const linkLP = "https://livepix.gg/" + encodeURIComponent(D.livepix);
   const linkKF = "https://ko-fi.com/" + encodeURIComponent(D.kofi);
   document.querySelectorAll(".lnk-repo").forEach((a) => (a.href = D.github));
+  document.querySelectorAll(".lnk-yt").forEach((a) => (D.youtube ? (a.href = D.youtube) : a.remove()));
 
   // ---------- números ----------
   const apoios = DSB.apoiosValidos(D, A);
@@ -41,8 +42,8 @@
   const pct = meta > 0 ? Math.min(100, (total / meta) * 100) : 0;
   $("#mTotal").textContent = brl(total);
   $("#mDe").textContent = meta > 0 ? t("metaDe", brl(meta)) : "";
-  $("#mBar").dataset.w = pct;
-  $("#mProg").textContent = meta > 0 && total >= meta ? t("metaOk") : t("metaProg", pctTxt(pct), pessoas);
+  $("#mBar").dataset.w = pct > 0 ? Math.max(pct, 2) : 0;
+  $("#mProg").textContent = meta > 0 && total >= meta ? t("metaOk") : t(pessoas === 1 ? "metaProg1" : "metaProg", pctTxt(pct), pessoas);
 
   // tags no passo 3 (ordem alfabética, como na referência)
   const tags = D.projetos.map((p) => p.tag).sort();
@@ -50,12 +51,14 @@
 
   // ---------- cartões ----------
   $("#cards").innerHTML = D.projetos.map((p) => cardHTML(p)).join("");
+  document.querySelectorAll("#cards .card").forEach((c, i) => c.style.setProperty("--i", i));
   animarBarras();
 
   // ---------- últimos apoios ----------
   const nome = (a) => (anon(a.nome) ? t("anon") : a.nome);
   const recentes = [...apoios].sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
-  const linha = (a) => `<div><b>${esc(nome(a))}</b> — ${brl(+a.valor || 0)} → ${esc(a.tag || t("geral"))}${a.mensagem ? ` • "${esc(a.mensagem)}"` : ""}</div>`;
+  const inicial = (a) => esc((nome(a).trim()[0] || "?").toUpperCase());
+  const linha = (a) => `<div><i class="av">${inicial(a)}</i><span><b>${esc(nome(a))}</b> — ${brl(+a.valor || 0)} → ${esc(a.tag || t("geral"))}${a.mensagem ? ` • "${esc(a.mensagem)}"` : ""}</span></div>`;
   const feed = DEMO ? DEMO.feed : recentes.slice(0, 5);
   $("#feed").innerHTML = feed.length ? feed.map(linha).join("") : `<div class="empty">${esc(t("feedVazio"))}</div>`;
 

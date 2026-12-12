@@ -336,6 +336,7 @@
         <label class="fld"><span>Usuário do Ko-fi</span><input type="text" data-c="kofi" value="${esc(D.kofi)}"><small>ko-fi.com/<b>${esc(D.kofi)}</b></small></label>
       </div>
       <label class="fld"><span>Link do GitHub (botão "GitHub" e "Repositório")</span><input type="url" data-c="github" value="${esc(D.github)}"></label>
+      <label class="fld"><span>Canal do YouTube (botão "YouTube" e "Acompanhe o progresso")</span><input type="url" data-c="youtube" value="${esc(D.youtube || "")}" placeholder="https://www.youtube.com/@…"><small>Vazio = os botões do YouTube somem do site.</small></label>
       <div class="sec"><h4>Contagem</h4>
         <div class="g2">
           <label class="fld"><span>Contar apoios a partir de</span><input type="date" data-c="inicio" value="${esc(dataInicio)}"><small>Apoios anteriores a essa data não aparecem no site.</small></label>
