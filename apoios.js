@@ -1,7 +1,16 @@
 // Gerado por scripts/sync.mjs. Apoios manuais podem ser acrescentados com id "m_..." e fonte "manual".
 window.DESANTA_APOIOS = {
-  "atualizado": "2026-12-21T22:44:50.404Z",
+  "atualizado": "2026-12-21T23:55:58.630Z",
   "apoios": [
+    {
+      "id": "lp_6b29bc80fcac0b02e205ab60",
+      "nome": "D4nielM0uraBR",
+      "valor": 10.5,
+      "tag": null,
+      "mensagem": "Continue fazendo esse excelente trabalho que vc está fazendo e que vc nelhire ainda mais",
+      "fonte": "livepix",
+      "data": "2026-12-21T20:55:43-03:00"
+    },
     {
       "id": "lp_6b29abd1d58c27e8ec042208",
       "nome": "GustavoValleFla",
