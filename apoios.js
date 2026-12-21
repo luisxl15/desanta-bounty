@@ -1,7 +1,16 @@
 // Gerado por scripts/sync.mjs. Apoios manuais podem ser acrescentados com id "m_..." e fonte "manual".
 window.DESANTA_APOIOS = {
-  "atualizado": "2026-12-20T15:08:25.621Z",
+  "atualizado": "2026-12-21T22:44:50.404Z",
   "apoios": [
+    {
+      "id": "lp_6b29abd1d58c27e8ec042208",
+      "nome": "GustavoValleFla",
+      "valor": 5.25,
+      "tag": null,
+      "mensagem": "Não desista do Port do Uncharted, estamos com vc te apoiando!!♥️♥️♥️",
+      "fonte": "livepix",
+      "data": "2026-12-21T19:44:33-03:00"
+    },
     {
       "id": "lp_6b27ef5bf9398f55980eef61",
       "nome": "Marcos PE",
