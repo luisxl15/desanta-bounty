@@ -1,7 +1,16 @@
 // Gerado por scripts/sync.mjs. Apoios manuais podem ser acrescentados com id "m_..." e fonte "manual".
 window.DESANTA_APOIOS = {
-  "atualizado": "2026-12-21T23:55:58.630Z",
+  "atualizado": "2026-12-25T00:14:04.478Z",
   "apoios": [
+    {
+      "id": "lp_6b2db53fdcdbb4c95e00b1bf",
+      "nome": "Ghos",
+      "valor": 5.25,
+      "tag": null,
+      "mensagem": "Poderia Adicionar Suporte Para Cheat",
+      "fonte": "livepix",
+      "data": "2026-12-24T21:13:51-03:00"
+    },
     {
       "id": "lp_6b29bc80fcac0b02e205ab60",
       "nome": "D4nielM0uraBR",
